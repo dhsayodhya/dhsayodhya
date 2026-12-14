@@ -3,379 +3,432 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Master Admin - NHM अयोध्या डेटा अपलोड एवं प्रबंधन</title>
+  <title>Master Admin | NHM अयोध्या — Integrated Health Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap');
     body { font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif; }
+    .tab-btn.active { background-color: #0f766e; color: #ffffff; border-color: #0f766e; box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25); }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen pb-10">
+<body class="bg-slate-100 text-slate-800 min-h-screen">
 
-<!-- TOP BRANDED HEADER WITH LOGOS -->
-<header class="bg-gradient-to-r from-slate-900 via-teal-950 to-slate-900 text-white shadow-lg border-b-4 border-amber-500">
-  <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-4">
-    <div class="flex items-center gap-3.5">
-      <!-- NHM & UP Govt Emblem / Logo Container -->
-      <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm p-2 rounded-xl border border-white/15 shrink-0">
-        <!-- Replace src with your uploaded nhm-logo.png / up-govt.png if hosted locally -->
-        <div class="w-11 h-11 rounded-lg bg-white flex flex-col items-center justify-center p-1 shadow-inner" title="National Health Mission">
-          <svg viewBox="0 0 64 64" class="w-8 h-8">
-            <circle cx="32" cy="32" r="29" fill="#0f766e" stroke="#f59e0b" stroke-width="3"/>
-            <path d="M32 14v36M14 32h36" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
-            <circle cx="32" cy="32" r="6" fill="#f59e0b"/>
-          </svg>
-        </div>
-        <div class="hidden sm:flex flex-col border-l border-white/20 pl-2 pr-1">
-          <span class="text-[10px] font-extrabold tracking-wider text-amber-300 uppercase">राष्ट्रीय स्वास्थ्य मिशन</span>
-          <span class="text-[11px] font-bold text-white">जनपद अयोध्या (उ.प्र.)</span>
-        </div>
+<!-- ================= ADMIN LOGIN OVERLAY ================= -->
+<div id="adminLoginGate" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+    <div class="bg-gradient-to-r from-teal-900 to-slate-900 p-6 text-center text-white border-b-4 border-amber-500">
+      <div class="w-16 h-16 mx-auto bg-white rounded-2xl p-2 shadow-lg flex items-center justify-center mb-3">
+        <!-- NHM Official Emblem SVG -->
+        <svg viewBox="0 0 64 64" class="w-12 h-12">
+          <circle cx="32" cy="32" r="29" fill="#0f766e" stroke="#f59e0b" stroke-width="3"/>
+          <path d="M32 14v36M14 32h36" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="32" cy="32" r="6" fill="#f59e0b"/>
+        </svg>
       </div>
-
-      <div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">
-            NHM अयोध्या — Master Data Control Center
-          </h1>
-          <span class="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded-full font-bold">
-            v3.0 Extensible
-          </span>
-        </div>
-        <p class="text-[11px] sm:text-xs text-slate-300 mt-0.5">
-          ASHA Payment, JSY, ABHA, Maternal &amp; Child Health, NCD, RBSK, QA, Tele-Consultation, HR एवं कस्टम कार्यक्रम प्रबंधन
-        </p>
-      </div>
+      <span class="text-[10px] font-extrabold tracking-widest uppercase text-amber-300">राष्ट्रीय स्वास्थ्य मिशन • उत्तर प्रदेश</span>
+      <h2 class="text-lg font-extrabold mt-0.5">NHM अयोध्या — Admin Control</h2>
+      <p class="text-xs text-slate-300 mt-1">डेटा अपलोड व प्रबंधन हेतु अधिकृत एडमिन लॉगिन</p>
     </div>
 
-    <div class="flex flex-wrap gap-2 w-full sm:w-auto">
-      <a href="abha.html" class="flex-1 sm:flex-initial text-center px-3 py-2 bg-teal-600 hover:bg-teal-500 text-xs font-bold rounded-lg shadow transition">
-        🆔 ABHA Dashboard
-      </a>
-      <a href="officers-admin.html" class="flex-1 sm:flex-initial text-center px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-xs font-bold rounded-lg shadow transition">
-        👮 अधिकारी प्रबंधन
-      </a>
-      <a href="portal.html" class="w-full sm:w-auto text-center px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold rounded-lg shadow transition">
-        🏛️ Program Review Portal →
-      </a>
-    </div>
-  </div>
-</header>
-
-<main class="max-w-7xl mx-auto px-3 sm:px-4 py-6 space-y-6">
-
-  <!-- SECTION 0: FUTURE-PROOF DYNAMIC PROGRAM REGISTRY (NO-CODE EXPANSION) -->
-  <section class="bg-gradient-to-br from-amber-50 via-white to-orange-50/40 p-4 sm:p-6 rounded-2xl shadow-sm border border-amber-300 space-y-4">
-    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-amber-200 pb-3">
+    <form id="adminLoginForm" class="p-6 space-y-4">
       <div>
-        <div class="flex items-center gap-2">
-          <span class="text-[10px] bg-amber-600 text-white px-2.5 py-0.5 rounded-full font-extrabold uppercase tracking-wide">Future Ready</span>
-          <h2 class="text-sm sm:text-base font-extrabold text-amber-950">0. नया कार्यक्रम जोड़ें / प्रबंधित करें (Dynamic Program Builder)</h2>
-        </div>
-        <p class="text-[11px] text-slate-600 mt-0.5">भविष्य में किसी भी नए कार्यक्रम (जैसे <b>PMSMA, Family Planning, RKSK, Routine Immunization</b>) को बिना कोडिंग सीधे यहाँ से जोड़ें — वह तुरंत Section 4 में उपलब्ध हो जाएगा।</p>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Admin ID</label>
+        <input type="text" id="adminUserInput" value="admin" required
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-bold bg-slate-50 focus:border-teal-700 focus:outline-none" />
       </div>
-      <button type="button" id="toggleBuilderBtn" class="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg shadow-sm">
-        ➕ नया कार्यक्रम जोड़ें
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Admin Passcode / PIN</label>
+        <input type="password" id="adminPassInput" placeholder="पासकोड दर्ज करें (डिफ़ॉल्ट: 202608)" required
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-bold bg-slate-50 focus:border-teal-700 focus:outline-none" />
+      </div>
+      <div id="loginErrorMsg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 p-2.5 rounded-lg border border-rose-200">
+        ❌ गलत Admin ID या Passcode! कृपया पुनः प्रयास करें।
+      </div>
+      <button type="submit" class="w-full py-3 bg-teal-700 hover:bg-teal-800 text-white text-sm font-extrabold rounded-xl shadow-lg transition">
+        🔓 सुरक्षित लॉगिन करें →
       </button>
-    </div>
+    </form>
+  </div>
+</div>
 
-    <!-- Collapsible Add New Program Form -->
-    <div id="newProgramBuilderForm" class="hidden bg-white p-4 rounded-xl border border-amber-200 space-y-3">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">1. स्वास्थ्य डोमेन (Domain)</label>
-          <select id="dynDomain" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-bold bg-slate-50">
-            <option value="Maternal Health">🤰 Maternal Health</option>
-            <option value="Child Health">👶 Child Health</option>
-            <option value="Family Planning">👨‍👩‍👧 Family Planning</option>
-            <option value="RBSK">🧒 RBSK</option>
-            <option value="RKSK">🧑 RKSK</option>
-            <option value="Community Process">🏘️ Community Process</option>
-            <option value="NCD">❤️ NCD</option>
-            <option value="Other Important Programs">📌 Other Important Programs</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">2. कार्यक्रम का नाम (Program Title)</label>
-          <input type="text" id="dynTitle" placeholder="उदा. PMSMA High Risk Tracking" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-semibold" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">3. आइकन व अपलोड मोड</label>
-          <div class="flex gap-2">
-            <input type="text" id="dynIcon" value="📊" maxlength="4" class="w-14 text-center px-2 py-2 border border-slate-300 rounded-lg text-xs font-bold" />
-            <select id="dynMode" class="flex-1 px-2.5 py-2 border border-slate-300 rounded-lg text-xs font-bold bg-slate-50">
-              <option value="replace">Latest Replace (नवीनतम फ़ाइल से बदलें)</option>
-              <option value="append_date">Date-wise History (दिनांक-वार जोड़ें)</option>
-            </select>
+<!-- ================= MAIN ADMIN PORTAL ================= -->
+<div id="adminMainApp" class="hidden pb-12">
+
+  <!-- PROFESSIONAL HEADER WITH NHM LOGO -->
+  <header class="bg-gradient-to-r from-slate-900 via-teal-950 to-slate-900 text-white shadow-lg border-b-4 border-amber-500">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="flex items-center gap-2.5 bg-white/10 backdrop-blur-sm p-2 rounded-xl border border-white/15 shrink-0">
+          <div class="w-11 h-11 rounded-lg bg-white flex items-center justify-center p-1 shadow-inner">
+            <svg viewBox="0 0 64 64" class="w-8 h-8">
+              <circle cx="32" cy="32" r="29" fill="#0f766e" stroke="#f59e0b" stroke-width="3"/>
+              <path d="M32 14v36M14 32h36" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+              <circle cx="32" cy="32" r="6" fill="#f59e0b"/>
+            </svg>
+          </div>
+          <div class="hidden sm:flex flex-col border-l border-white/20 pl-2.5 pr-1">
+            <span class="text-[10px] font-extrabold tracking-wider text-amber-300 uppercase">राष्ट्रीय स्वास्थ्य मिशन</span>
+            <span class="text-xs font-bold text-white">जनपद अयोध्या (उ.प्र.)</span>
           </div>
         </div>
+
         <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">4. Excel निर्देश / मुख्य कॉलम (Hint)</label>
-          <input type="text" id="dynHint" placeholder="उदा. Block, Facility, Target, Achievement" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs" />
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-xl font-extrabold tracking-tight">NHM अयोध्या — Master Data Control</h1>
+            <span class="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-2 py-0.5 rounded-full font-bold">● Live Connected</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-300 mt-0.5">सभी स्वास्थ्य कार्यक्रमों का केंद्रीकृत डेटा अपलोड, अधिकारी प्रबंधन एवं निगरानी</p>
         </div>
       </div>
-      <div class="flex justify-end gap-2 pt-1">
-        <button type="button" id="cancelDynProgBtn" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg">रद्द करें</button>
-        <button type="button" id="saveDynProgBtn" class="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg shadow">
-          💾 कार्यक्रम रजिस्टर करें
-        </button>
+
+      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+        <a href="abha.html" class="flex-1 sm:flex-initial text-center px-3 py-2 bg-teal-600 hover:bg-teal-500 text-xs font-bold rounded-lg shadow">🆔 ABHA</a>
+        <a href="officers-admin.html" class="flex-1 sm:flex-initial text-center px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-xs font-bold rounded-lg shadow">👮 अधिकारी</a>
+        <a href="portal.html" class="flex-1 sm:flex-initial text-center px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold rounded-lg shadow">🏛️ Portal →</a>
+        <button id="adminLogoutBtn" class="px-3 py-2 bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold rounded-lg shadow" title="लॉगआउट">🚪</button>
       </div>
     </div>
+  </header>
 
-    <!-- Registered Custom Programs List -->
-    <div id="customProgramsListWrap" class="flex flex-wrap gap-2 items-center text-xs">
-      <span class="text-slate-500">कस्टम कार्यक्रम लोड हो रहे हैं...</span>
-    </div>
-  </section>
-
-  <!-- SECTION 1: ASHA PAYMENT UPLOADER -->
-  <section class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-teal-200 space-y-4">
-    <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3">
-      <h2 class="text-sm sm:text-base font-extrabold text-teal-900">1. आशा प्रोत्साहन राशि (ASHA Payment) Excel / CSV अपलोड</h2>
-      <span class="text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full font-bold">
-        ✅ 1 ID पर 2 ASHA अलग-अलग सुरक्षित
-      </span>
-    </div>
-
-    <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
-      <input type="file" id="csvFileInput" accept=".xlsx,.xls,.csv" multiple
-        class="block w-full sm:w-auto text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-teal-50 file:text-teal-800 hover:file:bg-teal-100" />
-      <div class="flex gap-2">
-        <input type="text" id="inspectAshaId" value="2404031" placeholder="ASHA ID जाँचें (उदा. 2404031)"
-          class="px-3 py-2 border border-slate-300 rounded-lg text-xs flex-1 sm:w-44" />
-        <button id="inspectBtn" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-lg whitespace-nowrap">
-          🔍 ID योग जाँचें
-        </button>
-      </div>
-    </div>
-
-    <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 pt-2 border-t border-slate-100">
-      <button id="uploadCsvBtn" class="px-5 py-2.5 bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold rounded-lg shadow">
-        ASHA डेटा अपलोड और सेव करें ↑
+  <!-- SEGMENT NAVIGATION TABS -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <button type="button" data-tab="seg-asha" class="tab-btn active px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-extrabold whitespace-nowrap transition">
+        💰 1. ASHA Payment &amp; PIN
       </button>
-      <button id="clearDbBtn" class="px-3 py-2 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold rounded-lg border border-red-200 sm:ml-auto">
-        ASHA भुगतान डेटा रीसेट करें
+      <button type="button" data-tab="seg-jsy-abha" class="tab-btn px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-extrabold whitespace-nowrap transition">
+        🆔 2. JSY &amp; ABHA ID
+      </button>
+      <button type="button" data-tab="seg-mch" class="tab-btn px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-extrabold whitespace-nowrap transition">
+        🤰 3. Maternal, Child &amp; RBSK
+      </button>
+      <button type="button" data-tab="seg-clinical" class="tab-btn px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-extrabold whitespace-nowrap transition">
+        🩺 4. NCD, MO, Tele &amp; QA
+      </button>
+      <button type="button" data-tab="seg-hr" class="tab-btn px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-extrabold whitespace-nowrap transition">
+        🔒 5. HR (Restricted)
+      </button>
+      <button type="button" data-tab="seg-new-prog" class="tab-btn px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 text-xs font-extrabold whitespace-nowrap transition ml-auto">
+        ➕ 6. नया प्रोग्राम जोड़ें
       </button>
     </div>
+  </nav>
 
-    <div id="uploadStatus" class="p-3 bg-slate-50 rounded-lg text-xs font-medium text-slate-700 border border-slate-200">
-      डेटाबेस स्थिति जाँची जा रही है...
+  <main class="max-w-7xl mx-auto px-3 sm:px-4 py-6 space-y-6">
+
+    <!-- LIVE DATABASE OVERVIEW BAR -->
+    <div id="globalLiveSummary" class="bg-white px-4 py-3 rounded-xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2 text-xs">
+      <span class="font-bold text-slate-700">📡 Firebase डेटाबेस स्थिति: <span id="uploadStatus" class="font-normal text-slate-600">जाँची जा रही है...</span></span>
+      <span id="activeProgramCountBadge" class="bg-teal-50 text-teal-800 border border-teal-200 px-2.5 py-0.5 rounded-full font-extrabold">10 Core + Custom Active</span>
     </div>
 
-    <div id="auditPreviewBox" class="hidden p-4 bg-emerald-50/70 border border-emerald-300 rounded-xl space-y-2 text-xs">
-      <div id="auditSummary" class="text-slate-900 font-semibold"></div>
-      <div id="auditTableWrap" class="bg-white p-3 rounded-lg border border-emerald-200 overflow-x-auto max-h-72"></div>
-    </div>
-  </section>
-
-  <!-- SECTION 2 & 3: JSY PAYMENT & ABHA PROGRESS UPLOADERS -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-    <!-- JSY Uploader -->
-    <section class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-indigo-200 space-y-4">
-      <div class="border-b pb-3">
-        <h2 class="text-sm sm:text-base font-extrabold text-indigo-950">2. JSY भुगतान पाइपलाइन डेटा अपलोड</h2>
-        <p class="text-[11px] text-slate-500 mt-0.5">नोट: फ़ाइल का नाम ही रिपोर्ट दिनांक माना जाएगा (जैसे <b>18-11-2026.xlsx</b>)।</p>
-      </div>
-      <input type="file" id="jsyFileInput" accept=".xlsx,.xls,.csv"
-        class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-800" />
-      <button id="uploadJsyBtn" class="w-full py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold rounded-lg shadow">
-        JSY डेटा अपलोड करें ↑
-      </button>
-      <div id="jsyStatus" class="p-2.5 bg-slate-50 rounded-lg text-xs text-slate-700 border border-slate-200">
-        JSY डेटाबेस जाँचा जा रहा है...
-      </div>
-    </section>
-
-    <!-- ABHA Progress Uploader -->
-    <section class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-emerald-200 space-y-4">
-      <div class="flex flex-wrap justify-between items-start gap-2 border-b pb-3">
-        <div>
-          <h2 class="text-sm sm:text-base font-extrabold text-emerald-950">3. ABHA ID प्रगति डेटा अपलोड (नया फॉर्मेट)</h2>
-          <p class="text-[11px] text-slate-500 mt-0.5">कॉलम: <b>Block, Location, VHIR Family, RI Family, Safe Motherhood Family, Total Members, Offline ABHA Numbers, Online ABHA Numbers, Total Seeded ABHA Number</b></p>
+    <!-- ==================== SEGMENT 1: ASHA PAYMENT & PIN ==================== -->
+    <div id="seg-asha" class="tab-panel space-y-6">
+      <section class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-teal-200 space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-teal-950">आशा प्रोत्साहन राशि (ASHA Payment) Excel / CSV अपलोड</h2>
+            <p class="text-xs text-slate-500">94 प्रोत्साहन मदों का मासिक डेटा अपलोड करें</p>
+          </div>
+          <span class="text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full font-bold">✅ 1 ID पर 2 ASHA अलग-अलग सुरक्षित</span>
         </div>
-        <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">New Format V2</span>
-      </div>
 
-      <input type="file" id="abhaFileInput" accept=".xlsx,.xls,.csv"
-        class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-800" />
-
-      <div class="flex flex-wrap gap-2">
-        <button id="uploadAbhaBtn" class="flex-1 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg shadow">
-          ABHA डेटा अपलोड करें (Firebase + Dashboard) ↑
-        </button>
-        <a href="abha.html" class="px-3 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg shadow flex items-center">
-          📊 खोलें →
-        </a>
-      </div>
-
-      <div id="abhaStatus" class="p-2.5 bg-slate-50 rounded-lg text-xs text-slate-700 border border-slate-200">
-        ABHA डेटाबेस जाँचा जा रहा है...
-      </div>
-    </section>
-  </div>
-
-  <!-- SECTION 4: ALL PROGRAMS & DYNAMIC PROGRAMS UPLOADER -->
-  <section class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-rose-200 space-y-4">
-    <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3">
-      <div>
-        <h2 class="text-sm sm:text-base font-extrabold text-rose-950">4. कार्यक्रम डेटा अपलोड (सभी 8 स्वास्थ्य डोमेन एवं कस्टम कार्यक्रम)</h2>
-        <p class="text-[11px] text-slate-500 mt-0.5">Program Review Portal के सभी मॉड्यूल व नए जोड़े गए कार्यक्रमों के लिए Excel (.xlsx / .csv) अपलोड करें</p>
-      </div>
-      <span id="activeProgramCountBadge" class="text-[11px] bg-rose-50 text-rose-800 border border-rose-200 px-2.5 py-1 rounded-full font-bold">
-        10 Core + Custom Active
-      </span>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">कार्यक्रम चुनें (Select Program)</label>
-        <select id="newProgramSelect" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-xs font-bold bg-slate-50 focus:border-rose-700 focus:outline-none">
-          <optgroup label="🤰 Maternal Health">
-            <option value="mh_delivery_ekavach">🚚 Delivery Updation (e-Kavach — eKAVACH Delivery_DD-MM-YYYY.xlsx)</option>
-            <option value="mh_anc_ekavach">🤰 ANC Coverage (e-Kavach — ANC-Ekavach_DD-MM-YYYY.xlsx)</option>
-            <option value="mh_inst_delivery">🏥 Institutional Delivery &amp; C-Section (HMIS — Apr 26 आदि)</option>
-            <option value="mh_maternal_death">🩺 Maternal Death / MDSR (MDSR DD-MM-YYYY.xlsx)</option>
-          </optgroup>
-          <optgroup label="👶 Child Health & RBSK">
-            <option value="mh_child_death">👶 Child Death / CDR (CDR_DD-MM-YYYY.xlsx)</option>
-            <option value="rbsk">🧒 RBSK (Mobile Health Team &amp; Child Screening)</option>
-          </optgroup>
-          <optgroup label="❤️ NCD & Clinical Examination">
-            <option value="ncd_screening">❤️ NCD Screening (Composite Scoring &amp; ANM/CHO/MO Status)</option>
-            <option value="mo_performance">👨‍⚕️ MO Examination (Final for App.xlsx — Multi-Month MO-wise)</option>
-          </optgroup>
-          <optgroup label="📌 Other Important Programs">
-            <option value="tele_consultation">📞 Tele Consultation (Cumulative Cycle 21 से 20 — Working Days Avg)</option>
-            <option value="quality_assurance">✅ Quality Assurance (NQAS / Kayakalp / LaQshya)</option>
-          </optgroup>
-          <optgroup id="customOptGroup" label="✨ कस्टम जोड़े गए कार्यक्रम (Custom Programs)">
-          </optgroup>
-        </select>
-      </div>
-
-      <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Excel / CSV फ़ाइल चुनें</label>
-        <input type="file" id="newProgramFile" accept=".xlsx,.xls,.csv" multiple
-          class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-rose-50 file:text-rose-800 hover:file:bg-rose-100" />
-      </div>
-    </div>
-
-    <!-- Tele Consultation Options -->
-    <div id="teleDateWrap" class="hidden p-3.5 bg-sky-50 border border-sky-200 rounded-xl space-y-3">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
-        <div>
-          <label for="teleRoleSelect" class="block text-xs font-bold text-sky-950 mb-1">🩺 डेटा श्रेणी चुनें (CHO / MO)</label>
-          <select id="teleRoleSelect" class="w-full px-3 py-1.5 border border-sky-300 rounded-lg text-xs font-bold bg-white text-slate-800">
-            <option value="tele_cho">CHO Teleconsultation (eSanjeevani HWC)</option>
-            <option value="tele_mo">MO Tele Consultation (PHC / CHC / Hub / ASMC / DH)</option>
-          </select>
+        <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+          <input type="file" id="csvFileInput" accept=".xlsx,.xls,.csv" multiple
+            class="block w-full sm:w-auto text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-teal-50 file:text-teal-800 hover:file:bg-teal-100" />
+          <div class="flex gap-2">
+            <input type="text" id="inspectAshaId" value="2404031" placeholder="ASHA ID जाँचें (उदा. 2404031)"
+              class="px-3 py-2 border border-slate-300 rounded-xl text-xs flex-1 sm:w-44" />
+            <button id="inspectBtn" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl whitespace-nowrap">🔍 ID योग जाँचें</button>
+          </div>
         </div>
-        <div>
-          <label for="teleReportDate" class="block text-xs font-bold text-sky-950 mb-1">📅 संचयी रिपोर्ट दिनांक</label>
-          <input type="date" id="teleReportDate" class="w-full px-3 py-1.5 border border-sky-300 rounded-lg text-xs font-bold bg-white text-slate-800" />
+
+        <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 pt-2 border-t border-slate-100">
+          <button id="uploadCsvBtn" class="px-6 py-2.5 bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold rounded-xl shadow">ASHA डेटा अपलोड और सेव करें ↑</button>
+          <button id="clearDbBtn" class="px-3.5 py-2 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold rounded-xl border border-red-200 sm:ml-auto">ASHA भुगतान डेटा रीसेट करें</button>
         </div>
-        <div>
-          <label for="teleHolidayCount" class="block text-xs font-bold text-sky-950 mb-1">🏖️ सरकारी छुट्टियाँ (रविवार के अलावा)</label>
-          <input type="number" id="teleHolidayCount" min="0" max="15" value="0"
-            class="w-full px-3 py-1.5 border border-sky-300 rounded-lg text-xs font-bold bg-white text-slate-800" />
+
+        <div id="auditPreviewBox" class="hidden p-4 bg-emerald-50/70 border border-emerald-300 rounded-xl space-y-2 text-xs">
+          <div id="auditSummary" class="text-slate-900 font-semibold"></div>
         </div>
-      </div>
-      <div class="text-[11px] text-sky-900 bg-white/80 px-3 py-2 rounded border border-sky-200">
-        🔄 <strong>Working Days औसत नियम:</strong> सिस्टम <b>21 तारीख से रिपोर्ट दिनांक</b> के बीच आए सभी <b>रविवार (Sundays)</b> व दर्ज <b>सरकारी छुट्टियों</b> को स्वतः घटाकर केवल <b>Working Days</b> से औसत निकालेगा और पुरानी फ़ाइल को Replace कर देगा।
-      </div>
-    </div>
+      </section>
 
-    <div id="newProgramHint" class="p-2.5 bg-rose-50/50 border border-rose-200/80 rounded-lg text-[11px] text-slate-700">
-      💡 <strong>Delivery Updation (e-Kavach):</strong> सीधे <b>eKAVACH Delivery_24-11-2026.xlsx</b> फ़ाइल चुनें।
-    </div>
-
-    <div class="flex flex-col sm:flex-row flex-wrap gap-2.5">
-      <button id="uploadNewProgramBtn" class="flex-1 py-2.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold rounded-lg shadow">
-        चयनित कार्यक्रम का डेटा अपलोड करें ↑
-      </button>
-      <button id="clearOldMoBtn" type="button" class="hidden px-4 py-2.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold rounded-lg shadow-sm">
-        🗑 पुराना MO डेटा साफ़ करें
-      </button>
-      <a href="mdsr-dashboard.html" id="openMdsrBtn" class="hidden px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg shadow flex items-center justify-center gap-1.5">
-        📊 विस्तृत MDSR डैशबोर्ड खोलें →
-      </a>
-    </div>
-
-    <div id="newProgramStatus" class="p-3 bg-slate-50 rounded-xl text-xs text-slate-700 border border-slate-200 space-y-1">
-      नए कार्यक्रमों का डेटाबेस जाँचा जा रहा है...
-    </div>
-  </section>
-
-  <!-- SECTION 5: HUMAN RESOURCE (HR) UPLOADER & ACCESS CONTROL (RESTRICTED) -->
-  <section class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-purple-300 space-y-4">
-    <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3">
-      <div>
+      <!-- Reset ASHA PIN -->
+      <section class="bg-white p-5 rounded-2xl shadow-sm border border-amber-200 flex flex-col sm:flex-row flex-wrap justify-between items-stretch sm:items-center gap-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-amber-950">भूला हुआ 6-अंकों का ASHA PIN रीसेट करें (डिफ़ॉल्ट 123456)</h3>
+          <p class="text-xs text-slate-500">आशा कार्यकर्ता द्वारा अपना PIN भूल जाने पर यहाँ से रीसेट करें</p>
+        </div>
         <div class="flex items-center gap-2">
-          <span class="text-[10px] bg-purple-900 text-white px-2.5 py-0.5 rounded-full font-extrabold uppercase">Restricted Module</span>
-          <h2 class="text-sm sm:text-base font-extrabold text-purple-950">5. Human Resource (HR) मास्टर डेटा अपलोड एवं एक्सेस नियंत्रण</h2>
+          <input type="text" id="resetPinAshaId" placeholder="ASHA ID दर्ज करें" class="px-3 py-2 border border-slate-300 rounded-xl text-xs flex-1 sm:w-48" />
+          <button id="resetPinBtn" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl whitespace-nowrap">PIN रीसेट करें</button>
         </div>
-        <p class="text-[11px] text-slate-500 mt-0.5">सीधे eHRMS से डाउनलोड की गई <b>Report_DD-MM-YYYY.xlsx</b> (EmployeeDataReport) फ़ाइल अपलोड करें — सभी कॉलम स्वतः पढ़े जाएंगे।</p>
-      </div>
-      <button id="clearHrDataBtn" type="button" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold rounded-lg">
-        🗑 HR डेटा साफ़ करें
-      </button>
+        <div id="pinResetStatus" class="hidden w-full p-2.5 rounded-xl text-xs font-semibold"></div>
+      </section>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
-      <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">HR eHRMS Excel फ़ाइल चुनें (.xlsx)</label>
-        <input type="file" id="hrFileInput" accept=".xlsx,.xls,.csv"
-          class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-purple-50 file:text-purple-800 hover:file:bg-purple-100" />
-      </div>
-      <button id="uploadHrBtn" type="button" class="w-full py-2.5 bg-purple-800 hover:bg-purple-900 text-white text-xs font-bold rounded-lg shadow">
-        🔒 HR डेटा अपलोड एवं सेव करें ↑
-      </button>
+    <!-- ==================== SEGMENT 2: JSY & ABHA ==================== -->
+    <div id="seg-jsy-abha" class="tab-panel hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- JSY Uploader -->
+      <section class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-indigo-200 space-y-4">
+        <div class="border-b pb-3">
+          <h2 class="text-base font-extrabold text-indigo-950">JSY भुगतान पाइपलाइन डेटा अपलोड</h2>
+          <p class="text-xs text-slate-500 mt-0.5">फ़ाइल का नाम ही रिपोर्ट दिनांक माना जाएगा (जैसे <b>18-11-2026.xlsx</b>)।</p>
+        </div>
+        <input type="file" id="jsyFileInput" accept=".xlsx,.xls,.csv"
+          class="block w-full text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-800" />
+        <button id="uploadJsyBtn" class="w-full py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold rounded-xl shadow">JSY डेटा अपलोड करें ↑</button>
+        <div id="jsyStatus" class="p-3 bg-slate-50 rounded-xl text-xs text-slate-700 border border-slate-200">JSY डेटाबेस जाँचा जा रहा है...</div>
+      </section>
+
+      <!-- ABHA Progress Uploader -->
+      <section class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-emerald-200 space-y-4">
+        <div class="flex flex-wrap justify-between items-start gap-2 border-b pb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-emerald-950">ABHA ID प्रगति डेटा अपलोड</h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">Block, Location, VHIR/RI/Safe Motherhood Family, Total Members, Offline/Online/Seeded ABHA</p>
+          </div>
+          <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">V2 Format</span>
+        </div>
+        <input type="file" id="abhaFileInput" accept=".xlsx,.xls,.csv"
+          class="block w-full text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-800" />
+        <div class="flex flex-wrap gap-2">
+          <button id="uploadAbhaBtn" class="flex-1 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold rounded-xl shadow">ABHA डेटा अपलोड करें ↑</button>
+          <a href="abha.html" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl shadow flex items-center">📊 खोलें →</a>
+        </div>
+        <div id="abhaStatus" class="p-3 bg-slate-50 rounded-xl text-xs text-slate-700 border border-slate-200">ABHA डेटाबेस जाँचा जा रहा है...</div>
+      </section>
     </div>
 
-    <div id="hrStatus" class="p-3 bg-purple-50/60 rounded-lg text-xs text-purple-950 border border-purple-200">
-      HR डेटाबेस स्थिति जाँची जा रही है...
+    <!-- ==================== SEGMENT 3 & 4: CORE PROGRAMS UPLOADER ==================== -->
+    <div id="seg-mch" class="tab-panel hidden space-y-6">
+      <section class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-rose-200 space-y-4">
+        <div class="border-b pb-3">
+          <h2 class="text-base font-extrabold text-rose-950">Maternal Health, Child Health, RBSK एवं अन्य कार्यक्रम अपलोड</h2>
+          <p class="text-xs text-slate-500">नीचे से संबंधित कार्यक्रम चुनें और सीधे उसकी Excel फ़ाइल अपलोड करें</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">कार्यक्रम चुनें (Select Program)</label>
+            <select id="newProgramSelect" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-xs font-bold bg-slate-50 focus:border-rose-700 focus:outline-none">
+              <optgroup label="🤰 Maternal Health">
+                <option value="mh_delivery_ekavach">🚚 Delivery Updation (e-Kavach — eKAVACH Delivery_DD-MM-YYYY.xlsx)</option>
+                <option value="mh_anc_ekavach">🤰 ANC Coverage (e-Kavach — ANC-Ekavach_DD-MM-YYYY.xlsx)</option>
+                <option value="mh_inst_delivery">🏥 Institutional Delivery &amp; C-Section (HMIS — Apr 26 आदि)</option>
+                <option value="mh_maternal_death">🩺 Maternal Death / MDSR (MDSR DD-MM-YYYY.xlsx)</option>
+              </optgroup>
+              <optgroup label="👶 Child Health & RBSK">
+                <option value="mh_child_death">👶 Child Death / CDR (CDR_DD-MM-YYYY.xlsx)</option>
+                <option value="rbsk">🧒 RBSK (Mobile Health Team &amp; Child Screening)</option>
+              </optgroup>
+              <optgroup label="❤️ NCD & Clinical Examination">
+                <option value="ncd_screening">❤️ NCD Screening (Composite Scoring &amp; ANM/CHO/MO Status)</option>
+                <option value="mo_performance">👨‍⚕️ MO Examination (Final for App.xlsx — Multi-Month MO-wise)</option>
+              </optgroup>
+              <optgroup label="📌 Tele Consultation & Quality Assurance">
+                <option value="tele_consultation">📞 Tele Consultation (Cumulative Cycle 21 से 20 — Working Days Avg)</option>
+                <option value="quality_assurance">✅ Quality Assurance (NQAS / Kayakalp / LaQshya)</option>
+              </optgroup>
+              <optgroup id="customOptGroup" label="✨ नए जोड़े गए कस्टम कार्यक्रम (Custom Programs)">
+              </optgroup>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Excel / CSV फ़ाइल चुनें</label>
+            <input type="file" id="newProgramFile" accept=".xlsx,.xls,.csv" multiple
+              class="block w-full text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-rose-50 file:text-rose-800 hover:file:bg-rose-100" />
+          </div>
+        </div>
+
+        <!-- Tele Consultation Options -->
+        <div id="teleDateWrap" class="hidden p-3.5 bg-sky-50 border border-sky-200 rounded-xl space-y-3">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
+            <div>
+              <label for="teleRoleSelect" class="block text-xs font-bold text-sky-950 mb-1">🩺 डेटा श्रेणी (CHO / MO)</label>
+              <select id="teleRoleSelect" class="w-full px-3 py-1.5 border border-sky-300 rounded-lg text-xs font-bold bg-white">
+                <option value="tele_cho">CHO Teleconsultation (eSanjeevani HWC)</option>
+                <option value="tele_mo">MO Tele Consultation (PHC / CHC / Hub / ASMC / DH)</option>
+              </select>
+            </div>
+            <div>
+              <label for="teleReportDate" class="block text-xs font-bold text-sky-950 mb-1">📅 संचयी रिपोर्ट दिनांक</label>
+              <input type="date" id="teleReportDate" class="w-full px-3 py-1.5 border border-sky-300 rounded-lg text-xs font-bold bg-white" />
+            </div>
+            <div>
+              <label for="teleHolidayCount" class="block text-xs font-bold text-sky-950 mb-1">🏖️ सरकारी छुट्टियाँ (रविवार के अलावा)</label>
+              <input type="number" id="teleHolidayCount" min="0" max="15" value="0" class="w-full px-3 py-1.5 border border-sky-300 rounded-lg text-xs font-bold bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <div id="newProgramHint" class="p-3 bg-rose-50/50 border border-rose-200/80 rounded-xl text-xs text-slate-700">
+          💡 <strong>Delivery Updation (e-Kavach):</strong> सीधे <b>eKAVACH Delivery_24-11-2026.xlsx</b> फ़ाइल चुनें।
+        </div>
+
+        <div class="flex flex-col sm:flex-row flex-wrap gap-2.5">
+          <button id="uploadNewProgramBtn" class="flex-1 py-2.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-extrabold rounded-xl shadow">चयनित कार्यक्रम का डेटा अपलोड करें ↑</button>
+          <button id="clearOldMoBtn" type="button" class="hidden px-4 py-2.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold rounded-xl">🗑 पुराना MO डेटा साफ़ करें</button>
+          <a href="mdsr-dashboard.html" id="openMdsrBtn" class="hidden px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl flex items-center justify-center">📊 विस्तृत MDSR डैशबोर्ड →</a>
+        </div>
+
+        <div id="newProgramStatus" class="p-3.5 bg-slate-50 rounded-xl text-xs text-slate-700 border border-slate-200">
+          कार्यक्रमों का डेटाबेस जाँचा जा रहा है...
+        </div>
+      </section>
     </div>
 
-    <!-- AUTHORIZATION CONTROL PANEL -->
-    <div class="pt-3 border-t border-slate-100 space-y-2.5">
-      <div class="flex flex-wrap justify-between items-center gap-2">
-        <h3 class="text-xs font-extrabold text-slate-800">🛡️ HR डैशबोर्ड देखने के लिए अधिकृत अधिकारी (Authorized Viewers Only)</h3>
-        <span class="text-[11px] text-slate-500">केवल आप (Admin) और यहाँ चुने गए अधिकारी ही HR टैब देख सकेंगे</span>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <select id="hrAuthOfficerSelect" class="flex-1 min-w-[200px] px-3 py-2 border border-slate-300 rounded-lg text-xs font-bold bg-slate-50">
-          <option value="">-- अधिकारी चुनें जिसे HR एक्सेस देना है --</option>
-        </select>
-        <button id="grantHrAccessBtn" type="button" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg">
-          ✅ एक्सेस दें (Authorize)
+    <!-- ==================== SEGMENT 5: HR (RESTRICTED) ==================== -->
+    <div id="seg-hr" class="tab-panel hidden space-y-6">
+      <section class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-purple-300 space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] bg-purple-900 text-white px-2.5 py-0.5 rounded-full font-extrabold uppercase">Restricted Module</span>
+              <h2 class="text-base font-extrabold text-purple-950">Human Resource (HR) मास्टर डेटा एवं एक्सेस नियंत्रण</h2>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">सीधे eHRMS से डाउनलोड की गई <b>Report_DD-MM-YYYY.xlsx</b> फ़ाइल अपलोड करें</p>
+          </div>
+          <button id="clearHrDataBtn" type="button" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold rounded-xl">🗑 HR डेटा साफ़ करें</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">HR eHRMS Excel फ़ाइल चुनें (.xlsx)</label>
+            <input type="file" id="hrFileInput" accept=".xlsx,.xls,.csv"
+              class="block w-full text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-50 file:text-purple-800" />
+          </div>
+          <button id="uploadHrBtn" type="button" class="w-full py-2.5 bg-purple-800 hover:bg-purple-900 text-white text-xs font-extrabold rounded-xl shadow">🔒 HR डेटा अपलोड एवं सेव करें ↑</button>
+        </div>
+
+        <div id="hrStatus" class="p-3 bg-purple-50/60 rounded-xl text-xs text-purple-950 border border-purple-200">HR डेटाबेस जाँचा जा रहा है...</div>
+
+        <div class="pt-3 border-t border-slate-100 space-y-2.5">
+          <h3 class="text-xs font-extrabold text-slate-800">🛡️ HR डैशबोर्ड देखने के लिए अधिकृत अधिकारी</h3>
+          <div class="flex flex-wrap gap-2">
+            <select id="hrAuthOfficerSelect" class="flex-1 min-w-[200px] px-3 py-2 border border-slate-300 rounded-xl text-xs font-bold bg-slate-50">
+              <option value="">-- अधिकारी चुनें जिसे HR एक्सेस देना है --</option>
+            </select>
+            <button id="grantHrAccessBtn" type="button" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl">✅ एक्सेस दें</button>
+          </div>
+          <div id="hrAuthorizedList" class="flex flex-wrap gap-2 pt-1"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== SEGMENT 6: FUTURE-PROOF ADD NEW PROGRAM ==================== -->
+    <div id="seg-new-prog" class="tab-panel hidden space-y-6">
+      <section class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-amber-300 space-y-4">
+        <div class="border-b border-amber-200 pb-3">
+          <span class="text-[10px] bg-amber-600 text-white px-2.5 py-0.5 rounded-full font-extrabold uppercase">No-Code Program Builder</span>
+          <h2 class="text-base font-extrabold text-amber-950 mt-1">भविष्य में नया कार्यक्रम जोड़ें (Add New Program)</h2>
+          <p class="text-xs text-slate-600 mt-0.5">यहाँ से जोड़ा गया कोई भी नया कार्यक्रम सीधे आपके <b>Program Review Portal</b> और <b>Uploader</b> में लाइव हो जाएगा।</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">1. स्वास्थ्य डोमेन (Domain)</label>
+            <select id="dynDomain" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-xs font-bold bg-slate-50">
+              <option value="Maternal Health">🤰 Maternal Health</option>
+              <option value="Child Health">👶 Child Health</option>
+              <option value="Family Planning">👨‍👩‍👧 Family Planning</option>
+              <option value="RBSK">🧒 RBSK</option>
+              <option value="RKSK">🧑 RKSK</option>
+              <option value="Community Process">🏘️ Community Process</option>
+              <option value="NCD">❤️ NCD</option>
+              <option value="Other Important Programs">📌 Other Important Programs</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">2. कार्यक्रम का नाम (Title)</label>
+            <input type="text" id="dynTitle" placeholder="उदा. PMSMA High Risk Tracking" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">3. आइकन व अपडेट तरीका</label>
+            <div class="flex gap-2">
+              <input type="text" id="dynIcon" value="📊" maxlength="4" class="w-14 text-center px-2 py-2.5 border border-slate-300 rounded-xl text-xs font-bold" />
+              <select id="dynMode" class="flex-1 px-2.5 py-2.5 border border-slate-300 rounded-xl text-xs font-bold bg-slate-50">
+                <option value="replace">Latest Replace</option>
+                <option value="append_date">Date-wise History</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">4. मुख्य कॉलम / निर्देश</label>
+            <input type="text" id="dynHint" placeholder="उदा. Block, Facility, Target, Done" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-xs" />
+          </div>
+        </div>
+
+        <button type="button" id="saveDynProgBtn" class="px-6 py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold rounded-xl shadow">
+          ➕ नया कार्यक्रम रजिस्टर करें
         </button>
-      </div>
-      <div id="hrAuthorizedList" class="flex flex-wrap gap-2 pt-1"></div>
-    </div>
-  </section>
 
-  <!-- SECTION 6: RESET FORGOTTEN 6-DIGIT ASHA PIN -->
-  <section class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-amber-200 flex flex-col sm:flex-row flex-wrap justify-between items-stretch sm:items-center gap-3">
-    <div>
-      <h2 class="text-sm font-extrabold text-amber-900">6. भूला हुआ 6-अंकों का ASHA PIN रीसेट करें (डिफ़ॉल्ट 123456)</h2>
-      <p class="text-xs text-slate-500">आशा कार्यकर्ता द्वारा अपना PIN भूल जाने पर यहाँ से रीसेट करें</p>
+        <div class="pt-4 border-t border-slate-100 space-y-2">
+          <h3 class="text-xs font-extrabold text-slate-700">वर्तमान में रजिस्टर किए गए नए कस्टम कार्यक्रम:</h3>
+          <div id="customProgramsListWrap" class="flex flex-wrap gap-2 text-xs"></div>
+        </div>
+      </section>
     </div>
-    <div class="flex items-center gap-2">
-      <input type="text" id="resetPinAshaId" placeholder="ASHA ID दर्ज करें"
-        class="px-3 py-2 border border-slate-300 rounded-lg text-xs flex-1 sm:w-48" />
-      <button id="resetPinBtn" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg whitespace-nowrap">
-        PIN रीसेट करें
-      </button>
-    </div>
-    <div id="pinResetStatus" class="hidden w-full p-2.5 rounded-lg text-xs font-semibold"></div>
-  </section>
 
-</main>
+  </main>
+</div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getDatabase, ref, update, set, get, remove, child } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
+// ================= 1. ADMIN LOGIN SECURITY =================
+const ADMIN_ID = "admin";
+const ADMIN_PASS = "202608"; // आप यहाँ अपना पासवर्ड बदल सकते हैं
+
+const loginGate = document.getElementById("adminLoginGate");
+const mainApp = document.getElementById("adminMainApp");
+
+function unlockAdmin() {
+  sessionStorage.setItem("nhm_ayodhya_admin_auth", "1");
+  loginGate.classList.add("hidden");
+  mainApp.classList.remove("hidden");
+}
+
+if (sessionStorage.getItem("nhm_ayodhya_admin_auth") === "1") {
+  unlockAdmin();
+}
+
+document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const u = document.getElementById("adminUserInput").value.trim().toLowerCase();
+  const p = document.getElementById("adminPassInput").value.trim();
+  if (u === ADMIN_ID && p === ADMIN_PASS) {
+    unlockAdmin();
+  } else {
+    document.getElementById("loginErrorMsg").classList.remove("hidden");
+  }
+});
+
+document.getElementById("adminLogoutBtn").addEventListener("click", () => {
+  sessionStorage.removeItem("nhm_ayodhya_admin_auth");
+  location.reload();
+});
+
+// ================= 2. SEGMENT TABS NAVIGATION =================
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.classList.remove("active");
+      b.classList.add("bg-slate-50", "text-slate-700");
+    });
+    btn.classList.add("active");
+    btn.classList.remove("bg-slate-50", "text-slate-700");
+
+    const targetId = btn.getAttribute("data-tab");
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+    document.getElementById(targetId).classList.remove("hidden");
+  });
+});
+
+// ================= 3. FIREBASE CONNECTION (PURANA DATA SURAKSHIT) =================
 const firebaseConfig = {
   apiKey: "AIzaSyAoqdHg4LAPSfhsU0gLbyAtSp7uIUUg0UQ",
   authDomain: "asha-payment.firebaseapp.com",
@@ -397,14 +450,7 @@ const registryRef = child(rootRef, "custom_programs_registry");
 const teleDateInput = document.getElementById("teleReportDate");
 let customRegistryCache = {};
 
-// ================= DYNAMIC PROGRAM BUILDER =================
-document.getElementById("toggleBuilderBtn").addEventListener("click", () => {
-  document.getElementById("newProgramBuilderForm").classList.toggle("hidden");
-});
-document.getElementById("cancelDynProgBtn").addEventListener("click", () => {
-  document.getElementById("newProgramBuilderForm").classList.add("hidden");
-});
-
+// ================= 4. DYNAMIC PROGRAM BUILDER =================
 document.getElementById("saveDynProgBtn").addEventListener("click", async () => {
   const domain = document.getElementById("dynDomain").value;
   const title = document.getElementById("dynTitle").value.trim();
@@ -413,52 +459,44 @@ document.getElementById("saveDynProgBtn").addEventListener("click", async () => 
   const hint = document.getElementById("dynHint").value.trim() || "Block / Facility आधारित Excel फ़ाइल अपलोड करें।";
 
   if (!title) return alert("कृपया नए कार्यक्रम का नाम दर्ज करें।");
-
   const slug = "custom_" + title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 32) + "_" + String(Date.now()).slice(-4);
 
   await set(child(registryRef, slug), {
-    id: slug,
-    domain,
-    title,
-    icon,
-    mode,
-    hint,
+    id: slug, domain, title, icon, mode, hint,
     createdAt: new Date().toLocaleString("hi-IN")
   });
 
   document.getElementById("dynTitle").value = "";
   document.getElementById("dynHint").value = "";
-  document.getElementById("newProgramBuilderForm").classList.add("hidden");
   await refreshStatus();
-  alert(`✅ नया कार्यक्रम "${title}" सफलतापूर्वक जुड़ गया है! अब आप Section 4 से इसकी Excel फ़ाइल अपलोड कर सकते हैं।`);
+  alert(`✅ नया कार्यक्रम "${title}" जुड़ गया है! अब Tab 3 में जाकर इसकी Excel फ़ाइल अपलोड करें।`);
 });
 
 window.deleteCustomProgram = async function(progId, title) {
-  if (!confirm(`क्या आप वाकई कस्टम कार्यक्रम "${title}" और उसका अपलोड किया गया डेटा हटाना चाहते हैं?`)) return;
+  if (!confirm(`क्या आप वाकई कार्यक्रम "${title}" हटाना चाहते हैं?`)) return;
   await remove(child(registryRef, progId));
   await remove(child(rootRef, progId));
   refreshStatus();
 };
 
-function renderCustomProgramsUI(registryObj, rootData) {
+function renderCustomProgramsUI(registryObj) {
   customRegistryCache = registryObj || {};
   const listWrap = document.getElementById("customProgramsListWrap");
   const customOptGroup = document.getElementById("customOptGroup");
   const entries = Object.values(customRegistryCache);
 
   customOptGroup.innerHTML = "";
+  document.getElementById("activeProgramCountBadge").textContent = `${10 + entries.length} Programs Active`;
+
   if (!entries.length) {
-    listWrap.innerHTML = `<span class="text-slate-500">अभी कोई कस्टम कार्यक्रम नहीं जोड़ा गया है। ऊपर <b>"➕ नया कार्यक्रम जोड़ें"</b> बटन दबाकर कभी भी जोड़ें।</span>`;
-    document.getElementById("activeProgramCountBadge").textContent = "10 Core Active";
+    listWrap.innerHTML = `<span class="text-slate-500">अभी कोई नया कस्टम कार्यक्रम नहीं जोड़ा गया है।</span>`;
     return;
   }
 
-  document.getElementById("activeProgramCountBadge").textContent = `${10 + entries.length} Programs Active`;
-
   listWrap.innerHTML = entries.map(p => `
-    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-amber-300 text-amber-950 font-bold shadow-xs">
+    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-300 text-amber-950 font-bold">
       ${p.icon || "📊"} ${p.title} <span class="text-[10px] font-normal text-slate-500">[${p.domain}]</span>
-      <button type="button" onclick="deleteCustomProgram('${p.id}', '${p.title.replace(/'/g, "\\'")}')" class="text-rose-600 hover:text-rose-800 font-black ml-1" title="हटाएं">✕</button>
+      <button type="button" onclick="deleteCustomProgram('${p.id}', '${p.title.replace(/'/g, "\\'")}')" class="text-rose-600 hover:text-rose-800 font-black ml-1">✕</button>
     </span>
   `).join("");
 
@@ -470,7 +508,7 @@ function renderCustomProgramsUI(registryObj, rootData) {
   });
 }
 
-// ================= CORE HELPERS =================
+// ================= 5. EXISTING PARSERS & HELPERS =================
 function normalizeAyodhyaBlock(raw) {
   const s = String(raw || "").trim();
   if (!s) return "";
@@ -500,17 +538,9 @@ function extractMoMonthLabel(rawVal, fileName) {
     const s = String(txt || "").replace(/\.[^.]+$/, "").trim();
     if (!s) return "";
     const m1 = s.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[-_\s/.]*(\d{2,4})\b/i);
-    if (m1) {
-      const mon = m1[1].charAt(0).toUpperCase() + m1[1].slice(1, 3).toLowerCase();
-      const yr = m1[2].length === 4 ? m1[2].slice(-2) : m1[2].padStart(2, "0");
-      return `${mon}-${yr}`;
-    }
+    if (m1) return `${m1[1].charAt(0).toUpperCase() + m1[1].slice(1, 3).toLowerCase()}-${m1[2].length === 4 ? m1[2].slice(-2) : m1[2].padStart(2, "0")}`;
     const m2 = s.match(/\b\d{1,2}[-/.](\d{1,2})[-/.](\d{2,4})\b/);
-    if (m2) {
-      const mIdx = Number(m2[1]) - 1;
-      const yr = m2[2].length === 4 ? m2[2].slice(-2) : m2[2].padStart(2, "0");
-      if (mIdx >= 0 && mIdx < 12) return `${monthNames[mIdx]}-${yr}`;
-    }
+    if (m2 && Number(m2[1]) >= 1 && Number(m2[1]) <= 12) return `${monthNames[Number(m2[1]) - 1]}-${m2[2].length === 4 ? m2[2].slice(-2) : m2[2].padStart(2, "0")}`;
     return "";
   };
   return tryParse(rawVal) || tryParse(fileName) || String(rawVal || "").trim() || "Nov-26";
@@ -531,13 +561,10 @@ function parseDmyDateObj(val) {
 }
 
 function computeCdrAgeDetails(dobVal, dodVal) {
-  const d1 = parseDmyDateObj(dobVal);
-  const d2 = parseDmyDateObj(dodVal);
+  const d1 = parseDmyDateObj(dobVal), d2 = parseDmyDateObj(dodVal);
   if (!d1 || !d2 || d2 < d1) return { ageDays: -1, ageDisplay: "-", ageGroup: "Not Specified" };
   const diffDays = Math.round((d2 - d1) / 86400000);
-  let ageGroup = "1–5 Years (Child)";
-  if (diffDays <= 28) ageGroup = "0–28 Days (Neonatal)";
-  else if (diffDays <= 365) ageGroup = "29 Days–1 Yr (Infant)";
+  let ageGroup = diffDays <= 28 ? "0–28 Days (Neonatal)" : diffDays <= 365 ? "29 Days–1 Yr (Infant)" : "1–5 Years (Child)";
   let ageDisplay = diffDays <= 28 ? `${diffDays} Days` : diffDays < 365 ? `${Math.floor(diffDays / 30)} Mon (${diffDays}d)` : `${(diffDays / 365.25).toFixed(1)} Yrs`;
   return { ageDays: diffDays, ageDisplay, ageGroup };
 }
@@ -548,19 +575,13 @@ function cleanCdrPlaceDetails(rawPlace) {
   const insideMatch = s.match(/\(([^)]*)\)/);
   const inside = insideMatch ? insideMatch[1].trim() : "";
   const low = s.toLowerCase();
-  let placeCategory = "Health Facility";
-  if (low.startsWith("in transit") || low.includes("transit")) placeCategory = "Transit";
-  else if (low.startsWith("home")) placeCategory = "Home";
-  else if (low.includes("private") || low.startsWith("others")) placeCategory = "Private / Other Facility";
-  else if (low.includes("health facility")) placeCategory = "Health Facility";
-  const cleanInside = (!inside || /^(na|no mention|-)$/i.test(inside)) ? "-" : inside;
-  return { placeCategory, facilityDetail: cleanInside };
+  let placeCategory = low.includes("transit") ? "Transit" : low.startsWith("home") ? "Home" : (low.includes("private") || low.startsWith("others")) ? "Private / Other Facility" : "Health Facility";
+  return { placeCategory, facilityDetail: (!inside || /^(na|no mention|-)$/i.test(inside)) ? "-" : inside };
 }
 
 function cleanCdrReasonValue(raw) {
   const s = String(raw || "").replace(/\s+/g, " ").trim();
-  if (!s || /^(na|n\/a|no|nil|none|mna|not mentioned|-|\.+)$/i.test(s)) return "";
-  return s;
+  return (!s || /^(na|n\/a|no|nil|none|mna|not mentioned|-|\.+)$/i.test(s)) ? "" : s;
 }
 
 function parseFlexibleDate(rawStr) {
@@ -585,14 +606,12 @@ function get21To20CycleWithWorkingDays(isoDateStr, holidayCount = 0) {
   else { startMonth = month - 1; if (startMonth < 1) { startMonth = 12; startYear = year - 1; } }
   const sMM = String(startMonth).padStart(2, "0"), eMM = String(endMonth).padStart(2, "0");
   const startIso = `${startYear}-${sMM}-21`, endIso = `${endYear}-${eMM}-20`;
-  const dStart = new Date(Date.UTC(startYear, startMonth - 1, 21));
-  const dReport = new Date(Date.UTC(year, month - 1, day));
+  const dStart = new Date(Date.UTC(startYear, startMonth - 1, 21)), dReport = new Date(Date.UTC(year, month - 1, day));
   let totalCalendarDays = 0, sundayCount = 0;
   const cursor = new Date(dStart.getTime());
   while (cursor <= dReport) { totalCalendarDays++; if (cursor.getUTCDay() === 0) sundayCount++; cursor.setUTCDate(cursor.getUTCDate() + 1); }
   const holidays = Math.max(0, Number(holidayCount) || 0);
-  const workingDays = Math.max(1, totalCalendarDays - sundayCount - holidays);
-  return { id: `${startIso}_to_${endIso}`, startIso, endIso, label: `21-${sMM}-${startYear} से 20-${eMM}-${endYear}`, totalCalendarDays, sundayCount, holidays, workingDays };
+  return { id: `${startIso}_to_${endIso}`, startIso, endIso, label: `21-${sMM}-${startYear} से 20-${eMM}-${endYear}`, totalCalendarDays, sundayCount, holidays, workingDays: Math.max(1, totalCalendarDays - sundayCount - holidays) };
 }
 
 function formatHmisMonthLabel(raw) {
@@ -674,8 +693,7 @@ async function readPrimarySheetOnly(file, statusEl) {
   const buffer = await file.arrayBuffer();
   const workbook = XLSX.read(buffer, { type: "array", raw: true });
   const firstSheetName = workbook.SheetNames[0];
-  if (statusEl) statusEl.textContent = `फ़ाइल "${file.name}" की शीट "${firstSheetName}" पढ़ी जा रही है...`;
-  await new Promise(r => setTimeout(r, 15));
+  if (statusEl) statusEl.textContent = `फ़ाइल "${file.name}" पढ़ी जा रही है...`;
   const jsonRows = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheetName], { defval: "" });
   const fallbackMonth = normalizeMonth(firstSheetName);
   return jsonRows.map(r => {
@@ -753,7 +771,7 @@ function processRowsIntoData(combinedRows, existing) {
   }
 
   const finalWorkers = {};
-  let totalAllWorkers = 0, totalIndividualAshas = 0, duplicateIdCount = 0;
+  let totalAllWorkers = 0, totalIndividualAshas = 0;
   for (const [idKey, nameMap] of workerBuckets.entries()) {
     const list = Array.from(nameMap.values());
     list.forEach(w => {
@@ -763,28 +781,27 @@ function processRowsIntoData(combinedRows, existing) {
       totalAllWorkers += grandTotal;
       totalIndividualAshas++;
     });
-    if (list.length > 1) { duplicateIdCount++; finalWorkers[idKey] = list; }
-    else if (list.length === 1) finalWorkers[idKey] = list[0];
+    finalWorkers[idKey] = list.length > 1 ? list : list[0];
   }
-  return { payload: { heads: headsList, months: Array.from(monthsSet).sort(), workers: finalWorkers }, totalAllWorkers, totalIndividualAshas, duplicateIdCount };
+  return { payload: { heads: headsList, months: Array.from(monthsSet).sort(), workers: finalWorkers }, totalAllWorkers, totalIndividualAshas };
 }
 
-// ================= REFRESH ALL STATUSES =================
+// ================= 6. REFRESH STATUS =================
 async function refreshStatus() {
   const snap = await get(rootRef);
   const statusEl = document.getElementById("uploadStatus");
   if (snap.exists()) {
     const d = snap.val();
-    renderCustomProgramsUI(d.custom_programs_registry || {}, d);
+    renderCustomProgramsUI(d.custom_programs_registry || {});
 
     let totalAshas = 0;
     for (const entry of Object.values(d.workers || {})) totalAshas += toWorkerList(entry).length;
     const offCount = Object.keys(d.officers || {}).length;
-    statusEl.innerHTML = `📊 <strong>ASHA डेटाबेस:</strong> ${totalAshas.toLocaleString()} आशा • 👮 ${offCount} अधिकारी • माह: <strong>${(d.months || []).join(", ") || "-"}</strong>`;
+    statusEl.innerHTML = `<strong>${totalAshas.toLocaleString()}</strong> आशा • <strong>${offCount}</strong> अधिकारी • माह: <strong>${(d.months || []).join(", ") || "-"}</strong>`;
 
     const jsyData = d.jsy_portal;
     document.getElementById("jsyStatus").innerHTML = (jsyData && jsyData.records)
-      ? `✅ <strong>JSY सक्रिय दिनांक:</strong> ${Array.from(new Set(jsyData.records.map(r => r.date))).join(", ")} (कुल ${jsyData.records.length} रिकॉर्ड)`
+      ? `✅ <strong>JSY सक्रिय दिनांक:</strong> ${Array.from(new Set(jsyData.records.map(r => r.date))).join(", ")} (${jsyData.records.length} रिकॉर्ड)`
       : "अभी कोई JSY डेटा अपलोड नहीं है।";
 
     const abhaData = d.abha_portal;
@@ -793,140 +810,88 @@ async function refreshStatus() {
       const totMembers = abhaData.records.reduce((s, r) => s + (Number(r.m ?? r.pop) || 0), 0);
       const totAbha = abhaData.records.reduce((s, r) => s + ((Number(r.off) || 0) + (Number(r.on) || 0) || (Number(r.created) || 0)), 0);
       const pct = totMembers > 0 ? ((totAbha / totMembers) * 100).toFixed(2) : "0.00";
-      document.getElementById("abhaStatus").innerHTML = `✅ <strong>ABHA सक्रिय दिनांक:</strong> ${uniqueAbhaDates}<br>📍 कुल इकाइयां: <strong>${abhaData.records.length}</strong> | कुल सदस्य: <strong>${totMembers.toLocaleString("en-IN")}</strong> | निर्मित ABHA: <strong>${totAbha.toLocaleString("en-IN")} (${pct}%)</strong>`;
+      document.getElementById("abhaStatus").innerHTML = `✅ <strong>ABHA सक्रिय:</strong> ${uniqueAbhaDates} | निर्मित ABHA: <strong>${totAbha.toLocaleString("en-IN")} (${pct}%)</strong>`;
     } else {
       document.getElementById("abhaStatus").textContent = "अभी कोई ABHA डेटा अपलोड नहीं है।";
     }
 
-    const moPerfRows = d.mo_performance?.records || [];
-    const moMonths = Array.from(new Set(moPerfRows.map(r => r.month).filter(Boolean))).join(", ");
-    const moPerfTxt = moPerfRows.length ? `✅ <strong>MO Examination:</strong> ${moPerfRows.length} रिकॉर्ड (${moMonths || d.mo_performance.monthLabel})` : "⚪ <strong>MO Examination:</strong> नई फ़ाइल प्रतीक्षित";
+    const items = [
+      d.mh_delivery_ekavach?.rows?.length ? `✅ <b>Delivery (e-Kavach):</b> ${d.mh_delivery_ekavach.rows.length}` : "⚪ Delivery (e-Kavach)",
+      d.mh_anc_ekavach?.rows?.length ? `✅ <b>ANC (e-Kavach):</b> ${d.mh_anc_ekavach.rows.length}` : "⚪ ANC (e-Kavach)",
+      d.mh_inst_delivery?.rows?.length ? `✅ <b>Inst. Delivery:</b> ${d.mh_inst_delivery.rows.length}` : "⚪ Inst. Delivery",
+      d.mh_maternal_death?.rows?.length ? `✅ <b>MDSR:</b> ${d.mh_maternal_death.rows.length}` : "⚪ MDSR",
+      d.mh_child_death?.rows?.length ? `✅ <b>CDR:</b> ${d.mh_child_death.rows.length}` : "⚪ CDR",
+      d.rbsk?.rows?.length ? `✅ <b>RBSK:</b> ${d.rbsk.rows.length}` : "⚪ RBSK",
+      d.ncd_screening?.units ? `✅ <b>NCD:</b> ${d.ncd_screening.units.length}` : "⚪ NCD",
+      d.mo_performance?.records?.length ? `✅ <b>MO Exam:</b> ${d.mo_performance.records.length}` : "⚪ MO Exam",
+      (d.tele_cho?.rows?.length || d.tele_mo?.rows?.length) ? `✅ <b>Tele-Consult:</b> Active` : "⚪ Tele-Consult",
+      d.quality_assurance?.rows ? `✅ <b>Quality Assurance:</b> ${d.quality_assurance.rows.length}` : "⚪ Quality Assurance"
+    ];
 
-    const delEkavachRows = d.mh_delivery_ekavach?.rows || [];
-    const delEkavachTxt = delEkavachRows.length ? `✅ <strong>Delivery (e-Kavach):</strong> ${delEkavachRows.length} इकाइयां (${d.mh_delivery_ekavach.latestDate})` : "⚪ <strong>Delivery (e-Kavach):</strong> डेटा प्रतीक्षित";
-
-    const ancRows = d.mh_anc_ekavach?.rows || [];
-    const ancTxt = ancRows.length ? `✅ <strong>ANC (e-Kavach):</strong> ${ancRows.length} इकाइयां (${d.mh_anc_ekavach.latestDate})` : "⚪ <strong>ANC (e-Kavach):</strong> डेटा प्रतीक्षित";
-
-    const instRows = d.mh_inst_delivery?.rows || [];
-    const instTxt = instRows.length ? `✅ <strong>Institutional Delivery:</strong> ${instRows.length} रिकॉर्ड` : "⚪ <strong>Institutional Delivery:</strong> डेटा प्रतीक्षित";
-
-    const mdsrRows = d.mh_maternal_death?.rows || [];
-    const mdsrTxt = mdsrRows.length ? `✅ <strong>Maternal Death (MDSR):</strong> ${mdsrRows.length} मामले (${d.mh_maternal_death.updatedAt})` : "⚪ <strong>Maternal Death (MDSR):</strong> डेटा प्रतीक्षित";
-
-    const cdrRows = d.mh_child_death?.rows || [];
-    const cdrTxt = cdrRows.length ? `✅ <strong>Child Death (CDR):</strong> ${cdrRows.length} मामले (${d.mh_child_death.updatedAt})` : "⚪ <strong>Child Death (CDR):</strong> डेटा प्रतीक्षित";
-
-    const ncdTxt = d.ncd_screening?.units ? `✅ <strong>NCD Screening:</strong> ${d.ncd_screening.units.length} इकाइयां` : "⚪ <strong>NCD Screening:</strong> डिफ़ॉल्ट सक्रिय";
-    const qaTxt = d.quality_assurance?.rows ? `✅ <strong>Quality Assurance:</strong> ${d.quality_assurance.rows.length} इकाइयां` : "⚪ <strong>Quality Assurance:</strong> डिफ़ॉल्ट सक्रिय";
-    const rbskTxt = d.rbsk?.rows ? `✅ <strong>RBSK:</strong> ${d.rbsk.rows.length} रिकॉर्ड` : "⚪ <strong>RBSK:</strong> डेटा प्रतीक्षित";
-
-    const choTxt = d.tele_cho?.rows?.length ? `CHO: ${d.tele_cho.rows.length} (${d.tele_cho.workingDays || 1}d)` : "";
-    const moTxt = d.tele_mo?.rows?.length ? `MO: ${d.tele_mo.rows.length} (${d.tele_mo.workingDays || 1}d)` : "";
-    const teleSummary = [choTxt, moTxt].filter(Boolean).join(" | ");
-    const teleTxt = teleSummary ? `✅ <strong>Tele Consultation:</strong> ${teleSummary}` : "⚪ <strong>Tele Consultation:</strong> डेटा प्रतीक्षित";
-
-    const customStatusHtml = Object.values(d.custom_programs_registry || {}).map(cp => {
+    Object.values(d.custom_programs_registry || {}).forEach(cp => {
       const node = d[cp.id];
-      return node?.rows?.length
-        ? `<div>✅ <strong>${cp.title}:</strong> ${node.rows.length} रिकॉर्ड (${node.updatedAt})</div>`
-        : `<div>⚪ <strong>${cp.title}:</strong> Excel फ़ाइल प्रतीक्षित</div>`;
-    }).join("");
+      items.push(node?.rows?.length ? `✨ <b>${cp.title}:</b> ${node.rows.length}` : `⚪ ${cp.title}`);
+    });
 
-    document.getElementById("newProgramStatus").innerHTML = `
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 text-[11px]">
-        <div>${delEkavachTxt}</div>
-        <div>${ancTxt}</div>
-        <div>${instTxt}</div>
-        <div>${mdsrTxt}</div>
-        <div>${cdrTxt}</div>
-        <div>${rbskTxt}</div>
-        <div>${ncdTxt}</div>
-        <div>${moPerfTxt}</div>
-        <div>${teleTxt}</div>
-        <div>${qaTxt}</div>
-        ${customStatusHtml}
-      </div>
-    `;
+    document.getElementById("newProgramStatus").innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 text-[11px]">${items.map(i => `<div>${i}</div>`).join("")}</div>`;
   }
   refreshHrAdminPanel();
 }
 
-// ================= HR UPLOADER & AUTHORIZATION =================
+// ================= 7. HR & OTHER EVENT HANDLERS =================
 async function refreshHrAdminPanel() {
   const hrSnap = await get(child(rootRef, "hr_analytics"));
   const statusBox = document.getElementById("hrStatus");
   if (hrSnap.exists()) {
     const val = hrSnap.val();
     const rows = val.rows || [];
-    const active = rows.filter(r => r.status === "Active").length;
-    const resigned = rows.filter(r => r.status === "Resigned").length;
-    const sbPending = rows.filter(r => r.status === "Active" && r.sbStatus !== "Verified").length;
-    statusBox.innerHTML = `✅ <strong>HR मास्टर सक्रिय (${val.reportDate || val.updatedAt}):</strong> कुल रिकॉर्ड: <strong>${rows.length}</strong> (Active: <strong class="text-emerald-700">${active}</strong> | Resigned: <strong class="text-rose-700">${resigned}</strong> | Service Book Unverified: <strong class="text-amber-800">${sbPending}</strong>)`;
-  } else {
-    statusBox.textContent = "⚪ अभी कोई HR डेटा अपलोड नहीं है।";
-  }
+    statusBox.innerHTML = `✅ <strong>HR मास्टर सक्रिय (${val.reportDate || val.updatedAt}):</strong> कुल रिकॉर्ड: <strong>${rows.length}</strong> (Active: ${rows.filter(r => r.status === "Active").length})`;
+  } else statusBox.textContent = "⚪ अभी कोई HR डेटा अपलोड नहीं है।";
 
   const offSnap = await get(child(rootRef, "officers"));
+  if (!offSnap.exists()) return;
+  const officers = offSnap.val() || {};
   const sel = document.getElementById("hrAuthOfficerSelect");
   const listWrap = document.getElementById("hrAuthorizedList");
-  if (!offSnap.exists()) return;
-
-  const officers = offSnap.val() || {};
   sel.innerHTML = `<option value="">-- अधिकारी चुनें जिसे HR एक्सेस देना है --</option>`;
-  const authBadges = [`<span class="px-2.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-bold">👑 Admin (Permanent)</span>`];
-
+  const authBadges = [`<span class="px-2.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-bold">👑 Admin</span>`];
   for (const [key, o] of Object.entries(officers)) {
     const label = `${o.name || key} (${o.block || "District"})`;
-    if (o.hrAccess) {
-      authBadges.push(`
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-900 border border-purple-300 text-[11px] font-bold">
-          ✅ ${label}
-          <button type="button" onclick="revokeHrAccess('${key}')" class="text-rose-600 hover:text-rose-800 font-black ml-1" title="हटाएं">✕</button>
-        </span>
-      `);
-    } else {
-      sel.innerHTML += `<option value="${key}">${label}</option>`;
-    }
+    if (o.hrAccess) authBadges.push(`<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-purple-100 text-purple-900 border border-purple-300 text-[11px] font-bold">✅ ${label} <button type="button" onclick="revokeHrAccess('${key}')" class="text-rose-600 font-black ml-1">✕</button></span>`);
+    else sel.innerHTML += `<option value="${key}">${label}</option>`;
   }
   listWrap.innerHTML = authBadges.join("");
 }
 
 document.getElementById("grantHrAccessBtn").addEventListener("click", async () => {
   const key = document.getElementById("hrAuthOfficerSelect").value;
-  if (!key) return alert("कृपया पहले सूची से किसी अधिकारी को चुनें।");
+  if (!key) return alert("कृपया पहले अधिकारी चुनें।");
   await update(child(rootRef, `officers/${key}`), { hrAccess: true });
   refreshHrAdminPanel();
-  alert("✅ अधिकारी को HR डैशबोर्ड देखने की अनुमति दे दी गई है।");
 });
 
 window.revokeHrAccess = async function(key) {
-  if (!confirm("क्या आप इस अधिकारी से HR डैशबोर्ड देखने की अनुमति वापस लेना चाहते हैं?")) return;
+  if (!confirm("क्या आप अनुमति वापस लेना चाहते हैं?")) return;
   await update(child(rootRef, `officers/${key}`), { hrAccess: false });
   refreshHrAdminPanel();
 };
 
 document.getElementById("clearHrDataBtn").addEventListener("click", async () => {
-  if (!confirm("क्या आप वाकई HR मास्टर डेटा साफ़ करना चाहते हैं?")) return;
+  if (!confirm("HR डेटा साफ़ करें?")) return;
   await remove(child(rootRef, "hr_analytics"));
   refreshHrAdminPanel();
 });
 
 document.getElementById("uploadHrBtn").addEventListener("click", async () => {
   const file = document.getElementById("hrFileInput").files[0];
-  if (!file) return alert("कृपया पहले HR Excel फ़ाइल चुनें।");
+  if (!file) return alert("पहले HR Excel फ़ाइल चुनें।");
   const btn = document.getElementById("uploadHrBtn");
-  btn.disabled = true; btn.textContent = "eHRMS HR डेटा प्रोसेस हो रहा है...";
+  btn.disabled = true; btn.textContent = "अपलोड हो रहा है...";
   try {
     const buf = await file.arrayBuffer();
     const wb = XLSX.read(buf, { type: "array", raw: true });
     const sheetName = wb.SheetNames.includes("EmployeeDataReport") ? "EmployeeDataReport" : wb.SheetNames[0];
     const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
-    let reportDate = "";
-    for (let r = 0; r < Math.min(4, aoa.length); r++) {
-      const m = String(aoa[r][0] || "").match(/(\d{1,2}\/\d{1,2}\/\d{4})/);
-      if (m) { reportDate = m[1]; break; }
-    }
     let headerIdx = aoa.findIndex(r => r.some(c => /employee\s*name/i.test(String(c).trim())) && r.some(c => /ehrms\s*code/i.test(String(c).trim())));
     if (headerIdx === -1) headerIdx = 3;
     const headers = aoa[headerIdx].map(h => String(h || "").trim());
@@ -944,67 +909,54 @@ document.getElementById("uploadHrBtn").addEventListener("click", async () => {
       const r = aoa[i] || [];
       const empName = String(r[idxName] || "").trim(), desig = String(r[idxDesig] || "").trim();
       if (!empName && !desig) continue;
-      const dobStr = formatFullDateCell(r[idxDob]), dojStr = formatFullDateCell(r[idxDoj]), dorStr = formatFullDateCell(r[idxDor]);
-      const dobObj = parseDmyDateObj(r[idxDob]), dojObj = parseDmyDateObj(r[idxDoj]), dorObj = parseDmyDateObj(r[idxDor]);
-      const age = dobObj ? Number(((Date.now() - dobObj.getTime()) / (365.25 * 86400 * 1000)).toFixed(1)) : 0;
-      const tenure = Number(r[idxTenure]) || 0;
-      const anomalies = [];
-      if (dobObj && dojObj && dojObj.getFullYear() - dobObj.getFullYear() < 18) anomalies.push("DOJ < 18 Yrs Age");
-      if (tenure > 35) anomalies.push(`High Tenure (${tenure}y)`);
-      if (dorObj && dorObj.getFullYear() < 2026) anomalies.push(`Past DOR (${dorStr})`);
-      if (age > 65 && String(r[idxStatus]).trim() === "Active") anomalies.push(`Age > 65 (${age}y)`);
-
       hrRows.push({
         sn: hrRows.length + 1, district: String(r[idxDist] || "AYODHYA").trim(), place: String(r[idxPlace] || "-").trim(),
         officeCode: String(r[idxOfficeCode] || "-").trim(), designation: desig || "Other", empName: empName || "Unknown",
         ehrms: String(r[idxEhrms] || "-").trim(), empType: String(r[idxType] || "CONTRACTUAL").trim(), gender: String(r[idxGender] || "-").trim(),
-        dob: dobStr, age, fatherName: String(r[idxFather] || "-").trim(), homeDistrict: String(r[idxHomeDist] || "-").trim(),
-        cadre: String(r[idxCadre] || "Unassigned").trim() || "Unassigned", doj: dojStr, tenure, dor: dorStr,
-        status: String(r[idxStatus] || "Active").trim(), qualification: String(r[idxQual] || "-").trim(),
+        dob: formatFullDateCell(r[idxDob]), fatherName: String(r[idxFather] || "-").trim(), homeDistrict: String(r[idxHomeDist] || "-").trim(),
+        cadre: String(r[idxCadre] || "Unassigned").trim() || "Unassigned", doj: formatFullDateCell(r[idxDoj]), tenure: Number(r[idxTenure]) || 0,
+        dor: formatFullDateCell(r[idxDor]), status: String(r[idxStatus] || "Active").trim(), qualification: String(r[idxQual] || "-").trim(),
         specialization: String(r[idxSpec] || "-").trim(), sbStatus: String(r[idxSb] || "Not Prepared").trim(),
         program: String(r[idxProg] || "Unassigned").trim() || "Unassigned", empStatus: String(r[idxEmpStatus] || "-").trim(),
-        subCategory: String(r[idxSubCat] || "Other").trim(), anomaly: anomalies.join(" | ")
+        subCategory: String(r[idxSubCat] || "Other").trim()
       });
     }
-    if (!hrRows.length) throw new Error("फ़ाइल में EmployeeDataReport रिकॉर्ड नहीं मिले।");
-    await set(child(rootRef, "hr_analytics"), { updatedAt: new Date().toLocaleString("hi-IN"), reportDate: reportDate || file.name, fileName: file.name, rows: hrRows });
+    await set(child(rootRef, "hr_analytics"), { updatedAt: new Date().toLocaleString("hi-IN"), fileName: file.name, rows: hrRows });
     refreshHrAdminPanel();
-    alert(`✅ HR मास्टर डेटा अपलोड सफल! कुल रिकॉर्ड: ${hrRows.length}`);
-  } catch (err) { alert("❌ HR अपलोड त्रुटि: " + err.message); }
+    alert(`✅ HR अपलोड सफल (${hrRows.length} रिकॉर्ड)`);
+  } catch (err) { alert("❌ त्रुटि: " + err.message); }
   finally { btn.disabled = false; btn.textContent = "🔒 HR डेटा अपलोड एवं सेव करें ↑"; }
 });
 
-// 1. ASHA Upload & Inspect
 document.getElementById("uploadCsvBtn").addEventListener("click", async () => {
   const files = document.getElementById("csvFileInput").files;
   const statusEl = document.getElementById("uploadStatus");
-  if (!files.length) return alert("पहले ASHA Excel/CSV फ़ाइल चुनें।");
+  if (!files.length) return alert("पहले ASHA फ़ाइल चुनें।");
   const existingSnap = await get(rootRef);
   const existing = existingSnap.exists() ? existingSnap.val() : { heads: [], months: [], workers: {} };
   let combinedRows = [];
   for (const file of files) combinedRows = combinedRows.concat(await readPrimarySheetOnly(file, statusEl));
   const { payload, totalAllWorkers, totalIndividualAshas } = processRowsIntoData(combinedRows, existing);
   await update(rootRef, payload);
-  statusEl.innerHTML = `✅ <strong>ASHA अपलोड सफल!</strong> ${totalIndividualAshas.toLocaleString()} आशा • कुल राशि: ₹${Math.round(totalAllWorkers).toLocaleString("en-IN")}`;
+  refreshStatus();
+  alert(`✅ ASHA अपलोड सफल! ${totalIndividualAshas} आशा • ₹${Math.round(totalAllWorkers).toLocaleString("en-IN")}`);
 });
 
 document.getElementById("inspectBtn").addEventListener("click", async () => {
   const files = document.getElementById("csvFileInput").files;
   const targetId = document.getElementById("inspectAshaId").value.trim();
-  const statusEl = document.getElementById("uploadStatus");
   if (!files.length) return alert("पहले फ़ाइल चुनें।");
   let combinedRows = [];
-  for (const file of files) combinedRows = combinedRows.concat(await readPrimarySheetOnly(file, statusEl));
+  for (const file of files) combinedRows = combinedRows.concat(await readPrimarySheetOnly(file));
   const { payload } = processRowsIntoData(combinedRows, { heads: [], months: [], workers: {} });
   const matchedList = toWorkerList(payload.workers[safeKey(targetId)]);
-  document.getElementById("auditSummary").textContent = matchedList.length ? matchedList.map(w => `${w.n} (${w.b}): ₹${w.t.toLocaleString("en-IN")}`).join(" | ") : `ID "${targetId}" फ़ाइल में नहीं मिली।`;
+  document.getElementById("auditSummary").textContent = matchedList.length ? matchedList.map(w => `${w.n} (${w.b}): ₹${w.t.toLocaleString("en-IN")}`).join(" | ") : `ID "${targetId}" नहीं मिली।`;
   document.getElementById("auditPreviewBox").classList.remove("hidden");
 });
 
-// 2. JSY Upload
 document.getElementById("uploadJsyBtn").addEventListener("click", async () => {
   const file = document.getElementById("jsyFileInput").files[0];
-  if (!file) return alert("पहले JSY Excel/CSV फ़ाइल चुनें।");
+  if (!file) return alert("पहले JSY फ़ाइल चुनें।");
   const fileDateLabel = file.name.replace(/\.[^.]+$/, "").trim();
   const buf = await file.arrayBuffer();
   const wb = XLSX.read(buf, { type: "array" });
@@ -1019,493 +971,86 @@ document.getElementById("uploadJsyBtn").addEventListener("click", async () => {
   const oldRecords = snap.exists() ? (snap.val().records || []).filter(r => r.date !== fileDateLabel) : [];
   await set(jsyRef, { updatedAt: new Date().toLocaleString("hi-IN"), latestDate: fileDateLabel, records: [...oldRecords, ...newRecords] });
   refreshStatus();
-  alert(`फ़ाइल "${file.name}" (दिनांक: ${fileDateLabel}) के ${newRecords.length} केंद्रों का डेटा सेव हो गया!`);
+  alert(`✅ JSY अपलोड सफल (${newRecords.length} केंद्र)`);
 });
 
-// 3. ABHA Upload
 document.getElementById("uploadAbhaBtn").addEventListener("click", async () => {
   const file = document.getElementById("abhaFileInput").files[0];
-  if (!file) return alert("पहले ABHA Excel/CSV फ़ाइल चुनें।");
-  const btn = document.getElementById("uploadAbhaBtn");
-  btn.disabled = true; btn.textContent = "ABHA डेटा प्रोसेस एवं अपलोड हो रहा है...";
-  try {
-    const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
-    const fileDateLabel = dateMatch ? dateMatch[1].replace(/\//g, "-") : file.name.replace(/\.[^.]+$/, "").trim();
-    const buf = await file.arrayBuffer();
-    const wb = XLSX.read(buf, { type: "array" });
-    const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: 0 });
-    let sumMembers = 0, sumOff = 0, sumOn = 0;
-    const newRecords = raw.map(r => {
-      const norm = {};
-      for (const [k, v] of Object.entries(r)) norm[String(k).replace(/\s+/g, " ").trim().toUpperCase()] = v;
-      const rawBlock = String(norm["BLOCK"] || norm["BLOCK NAME"] || "").trim();
-      const location = String(norm["LOCATION"] || norm["SUB CENTER"] || norm["SC"] || "").trim();
-      if (!rawBlock || !location || rawBlock.toUpperCase() === "TOTAL") return null;
-      const b = normalizeAyodhyaBlock(rawBlock);
-      const vf = Number(String(norm["VHIR FAMILY"] || 0).replace(/,/g, "")) || 0;
-      const rf = Number(String(norm["RI FAMILY"] || 0).replace(/,/g, "")) || 0;
-      const sf = Number(String(norm["SAFE MOTHERHOOD FAMILY"] || 0).replace(/,/g, "")) || 0;
-      const m = Number(String(norm["TOTAL MEMBERS"] || norm["POPULATION"] || 0).replace(/,/g, "")) || 0;
-      const off = Number(String(norm["OFFLINE ABHA NUMBERS"] || norm["OFFLINE ABHA"] || 0).replace(/,/g, "")) || 0;
-      const on = Number(String(norm["ONLINE ABHA NUMBERS"] || norm["ONLINE ABHA"] || 0).replace(/,/g, "")) || 0;
-      const sd = Number(String(norm["TOTAL SEEDED ABHA NUMBER"] || norm["SEEDED ABHA"] || 0).replace(/,/g, "")) || 0;
-      sumMembers += m; sumOff += off; sumOn += on;
-      return { date: fileDateLabel, fileName: file.name, b, l: location, vf, rf, sf, m, off, on, sd };
-    }).filter(Boolean);
-    if (!newRecords.length) throw new Error("फ़ाइल में नए फॉर्मेट के कॉलम नहीं मिले।");
-    const snap = await get(abhaRef);
-    const oldRecords = snap.exists() ? (snap.val().records || []).filter(r => r && ("m" in r || "off" in r) && r.date !== fileDateLabel) : [];
-    await set(abhaRef, { schemaVersion: "ABHA_NEW_FORMAT_V2", updatedAt: new Date().toLocaleString("hi-IN"), latestDate: fileDateLabel, records: [...oldRecords, ...newRecords] });
-    const totalCreated = sumOff + sumOn;
-    const covPct = sumMembers > 0 ? ((totalCreated / sumMembers) * 100).toFixed(2) : "0.00";
-    refreshStatus();
-    alert(`✅ नया ABHA फॉर्मेट अपलोड सफल!\nदिनांक: ${fileDateLabel} | निर्मित ABHA: ${totalCreated.toLocaleString("en-IN")} (${covPct}%)`);
-  } catch (err) { alert("❌ ABHA अपलोड त्रुटि: " + err.message); }
-  finally { btn.disabled = false; btn.textContent = "ABHA डेटा अपलोड करें (Firebase + Dashboard) ↑"; }
+  if (!file) return alert("पहले ABHA फ़ाइल चुनें।");
+  const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
+  const fileDateLabel = dateMatch ? dateMatch[1].replace(/\//g, "-") : file.name.replace(/\.[^.]+$/, "").trim();
+  const buf = await file.arrayBuffer();
+  const wb = XLSX.read(buf, { type: "array" });
+  const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: 0 });
+  const newRecords = raw.map(r => {
+    const norm = {};
+    for (const [k, v] of Object.entries(r)) norm[String(k).replace(/\s+/g, " ").trim().toUpperCase()] = v;
+    const rawBlock = String(norm["BLOCK"] || norm["BLOCK NAME"] || "").trim();
+    const location = String(norm["LOCATION"] || norm["SUB CENTER"] || norm["SC"] || "").trim();
+    if (!rawBlock || !location || rawBlock.toUpperCase() === "TOTAL") return null;
+    return {
+      date: fileDateLabel, fileName: file.name, b: normalizeAyodhyaBlock(rawBlock), l: location,
+      vf: Number(String(norm["VHIR FAMILY"] || 0).replace(/,/g, "")) || 0, rf: Number(String(norm["RI FAMILY"] || 0).replace(/,/g, "")) || 0,
+      sf: Number(String(norm["SAFE MOTHERHOOD FAMILY"] || 0).replace(/,/g, "")) || 0, m: Number(String(norm["TOTAL MEMBERS"] || 0).replace(/,/g, "")) || 0,
+      off: Number(String(norm["OFFLINE ABHA NUMBERS"] || 0).replace(/,/g, "")) || 0, on: Number(String(norm["ONLINE ABHA NUMBERS"] || 0).replace(/,/g, "")) || 0,
+      sd: Number(String(norm["TOTAL SEEDED ABHA NUMBER"] || 0).replace(/,/g, "")) || 0
+    };
+  }).filter(Boolean);
+  const snap = await get(abhaRef);
+  const oldRecords = snap.exists() ? (snap.val().records || []).filter(r => r && ("m" in r || "off" in r) && r.date !== fileDateLabel) : [];
+  await set(abhaRef, { schemaVersion: "ABHA_NEW_FORMAT_V2", updatedAt: new Date().toLocaleString("hi-IN"), latestDate: fileDateLabel, records: [...oldRecords, ...newRecords] });
+  refreshStatus();
+  alert(`✅ ABHA अपलोड सफल!`);
 });
-
-// 4. SECTION 4 UPLOADER (CORE + CUSTOM PROGRAMS)
-const PROGRAM_HINTS = {
-  mo_performance: "💡 <strong>MO Examination (Multi-Month):</strong> <b>Final for App.xlsx</b> (या <b>MO_Dec-26.xlsx</b>) चुनें। यह शीट के <b>Month</b> कॉलम या फ़ाइल के नाम से माह स्वतः पढ़कर सेव करेगा।",
-  tele_consultation: "💡 <strong>Tele Consultation (Working Days Avg):</strong> संचयी फ़ाइल चुनें। सिस्टम <b>21 तारीख से रिपोर्ट दिनांक</b> के बीच आए रविवार व छुट्टियों को घटाकर केवल <b>Working Days</b> से औसत निकालेगा।",
-  mh_delivery_ekavach: "💡 <strong>Delivery Updation (e-Kavach):</strong> सीधे <b>eKAVACH Delivery_24-11-2026.xlsx</b> फ़ाइल चुनें।",
-  mh_anc_ekavach: "💡 <strong>ANC Coverage (e-Kavach):</strong> सीधे <b>ANC-Ekavach_24-11-2026.xlsx</b> फ़ाइल चुनें।",
-  mh_inst_delivery: "💡 <strong>Institutional Delivery (HMIS):</strong> सीधे HMIS Excel फ़ाइल (जैसे <b>Apr 26.xlsx</b>) चुनें।",
-  mh_maternal_death: "💡 <strong>Maternal Death / MDSR:</strong> सीधे <b>MDSR 24-06-2026.xlsx</b> फ़ाइल चुनें।",
-  mh_child_death: "💡 <strong>Child Death / CDR:</strong> सीधे <b>CDR_28-11-2026.xlsx</b> फ़ाइल चुनें।",
-  ncd_screening: "💡 <strong>NCD Screening:</strong> सीधे <b>'Composite'</b> शीट वाली Excel फ़ाइल चुनें।",
-  quality_assurance: "💡 <strong>Quality Assurance:</strong> NQAS Excel फ़ाइल चुनें।",
-  rbsk: "💡 <strong>RBSK:</strong> ब्लॉक-वार MHT विजिट, आंगनवाड़ी व स्कूल स्क्रीनिंग की Excel शीट चुनें।"
-};
 
 document.getElementById("newProgramSelect").addEventListener("change", (e) => {
   const val = e.target.value;
   const customMeta = customRegistryCache[val];
   document.getElementById("newProgramHint").innerHTML = customMeta
-    ? `✨ <strong>${customMeta.title} [${customMeta.domain}]:</strong> ${customMeta.hint} <em>(मोड: ${customMeta.mode === "append_date" ? "दिनांक-वार इतिहास" : "नवीनतम Replace"})</em>`
-    : (PROGRAM_HINTS[val] || "");
+    ? `✨ <strong>${customMeta.title} [${customMeta.domain}]:</strong> ${customMeta.hint}`
+    : `💡 चयनित कार्यक्रम <strong>${e.target.options[e.target.selectedIndex].text}</strong> की Excel फ़ाइल चुनकर अपलोड करें।`;
   document.getElementById("teleDateWrap").classList.toggle("hidden", val !== "tele_consultation");
   document.getElementById("openMdsrBtn").classList.toggle("hidden", val !== "mh_maternal_death");
   document.getElementById("clearOldMoBtn").classList.toggle("hidden", val !== "mo_performance");
-});
-
-document.getElementById("clearOldMoBtn").addEventListener("click", async () => {
-  if (!confirm("क्या आप वाकई सभी पुराने MO Examination रिकॉर्ड डिलीट करना चाहते हैं?")) return;
-  await remove(child(rootRef, "mo_performance"));
-  await remove(child(rootRef, "mo_examination"));
-  refreshStatus();
-  alert("✅ पुराना MO डेटा पूरी तरह हटा दिया गया है।");
-});
-
-document.getElementById("newProgramFile").addEventListener("change", (e) => {
-  if (document.getElementById("newProgramSelect").value !== "tele_consultation") return;
-  const f = e.target.files[0];
-  if (!f) { if (teleDateInput) teleDateInput.value = ""; return; }
-  const upperName = f.name.toUpperCase();
-  const roleSel = document.getElementById("teleRoleSelect");
-  if (roleSel) {
-    if (upperName.includes("MO")) roleSel.value = "tele_mo";
-    else if (upperName.includes("CHO")) roleSel.value = "tele_cho";
-  }
-  const parsedDate = parseFlexibleDate(f.name);
-  if (teleDateInput) teleDateInput.value = parsedDate ? parsedDate.iso : "";
 });
 
 document.getElementById("uploadNewProgramBtn").addEventListener("click", async () => {
   const prog = document.getElementById("newProgramSelect").value;
   const files = document.getElementById("newProgramFile").files;
   const file = files[0];
-  const btn = document.getElementById("uploadNewProgramBtn");
-  if (!file) return alert("कृपया पहले Excel / CSV फ़ाइल चुनें।");
+  if (!file) return alert("कृपया पहले फ़ाइल चुनें।");
 
-  btn.disabled = true; btn.textContent = "प्रोसेस एवं अपलोड हो रहा है...";
-  try {
-    // Handle Custom Dynamic Programs
-    if (customRegistryCache[prog]) {
-      const meta = customRegistryCache[prog];
-      const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
-      const dateLabel = dateMatch ? dateMatch[1].replace(/\//g, "-") : new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
-      const buffer = await file.arrayBuffer();
-      const wb = XLSX.read(buffer, { type: "array", raw: false });
-      const rawJson = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
-      const safeRows = rawJson.map(row => {
-        const cleanObj = { _reportDate: dateLabel };
-        for (const [k, v] of Object.entries(row)) {
-          const cleanKey = sanitizeFirebaseKey(k || "COL") || "COL";
-          cleanObj[cleanKey] = v === undefined || v === null ? "" : v;
-          if (/^block$/i.test(cleanKey)) cleanObj._normBlock = normalizeAyodhyaBlock(v);
-        }
-        return cleanObj;
-      }).filter(r => Object.values(r).some(v => String(v).trim() !== "" && v !== dateLabel));
-
-      const progRef = child(rootRef, prog);
-      let finalRows = safeRows;
-      if (meta.mode === "append_date") {
-        const prevSnap = await get(progRef);
-        const prevRows = prevSnap.exists() && Array.isArray(prevSnap.val().rows) ? prevSnap.val().rows.filter(r => r._reportDate !== dateLabel) : [];
-        finalRows = [...prevRows, ...safeRows];
-      }
-      await set(progRef, {
-        title: meta.title, domain: meta.domain, mode: meta.mode,
-        updatedAt: new Date().toLocaleString("hi-IN"), latestDate: dateLabel,
-        fileName: file.name, rows: finalRows
-      });
-      refreshStatus();
-      alert(`✅ ${meta.title} अपलोड सफल! (${safeRows.length} रिकॉर्ड)`);
-      return;
-    }
-
-    if (prog === "mo_performance") {
-      let incomingRecords = [];
-      const uploadedMonthsSet = new Set();
-      const toNum = (v) => { const n = parseFloat(String(v ?? "0").replace(/,/g, "").trim()); return Number.isFinite(n) ? n : 0; };
-      for (const f of files) {
-        const buf = await f.arrayBuffer();
-        const wb = XLSX.read(buf, { type: "array", raw: true });
-        const rawJson = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
-        const parsed = rawJson.map((r, idx) => {
-          const norm = {};
-          for (const [k, v] of Object.entries(r)) norm[String(k).replace(/\s+/g, " ").trim().toUpperCase()] = v;
-          const moName = String(norm["MO NAME"] || "").trim(), facility = String(norm["HEALTH FACILITY NAME"] || "").trim();
-          if (!moName && !facility) return null;
-          const rawLoc4 = String(norm["HEALTH FACILITY LOCATION.4"] || norm["BLOCK"] || "").trim();
-          const rawLoc5 = String(norm["HEALTH FACILITY LOCATION.5"] || facility).trim();
-          let block = normalizeAyodhyaBlock(rawLoc4) || (facility.toLowerCase().includes("medical college") ? "Medical College / DH" : "District / Other");
-          const month = extractMoMonthLabel(norm["MONTH"], f.name);
-          uploadedMonthsSet.add(month);
-          const examined = toNum(norm["TOTAL MEMBERS EXAMINED"] ?? norm["EXAMINED MEMBERS"]);
-          return {
-            sn: toNum(norm["S.N."]) || (idx + 1), type: String(norm["TYPE"] || (examined > 0 ? "MO Examined" : "MO Not Examined")).trim(),
-            month, block, facility, subLocation: rawLoc5 || facility, moName: moName || "Unknown",
-            userName: String(norm["USER NAME"] || "").trim(), contact: String(norm["CONTACT NUMBER"] || "").trim(),
-            examined, referred: toNum(norm["TOTAL MEMBERS REFERRED"] ?? norm["REFERRED TO HIGHER FACILITY"]),
-            underTreatment: toNum(norm["TOTAL MEMBERS UNDER TREATMENT"]), lastLoggedIn: formatFullDateCell(norm["LAST LOGGED IN"])
-          };
-        }).filter(Boolean);
-        incomingRecords = incomingRecords.concat(parsed);
-      }
-      if (!incomingRecords.length) throw new Error("फ़ाइल में वैध MO कॉलम नहीं मिला।");
-      const moRootRef = child(rootRef, "mo_performance");
-      const prevSnap = await get(moRootRef);
-      const prevRecords = prevSnap.exists() && Array.isArray(prevSnap.val().records) ? prevSnap.val().records.filter(r => r && ("moName" in r) && !uploadedMonthsSet.has(r.month)) : [];
-      const mergedRecords = [...prevRecords, ...incomingRecords];
-      const allMonths = Array.from(new Set(mergedRecords.map(r => r.month).filter(Boolean)));
-      await remove(child(rootRef, "mo_examination"));
-      await set(moRootRef, { schemaVersion: "MO_EXAMINATION_MULTI_MONTH_V4", updatedAt: new Date().toLocaleString("hi-IN"), fileName: files[files.length - 1].name, monthLabel: Array.from(uploadedMonthsSet).pop() || "Nov-26", months: allMonths, records: mergedRecords });
-      refreshStatus();
-      alert(`✅ MO Examination अपलोड सफल! माह: ${Array.from(uploadedMonthsSet).join(", ")}`);
-      return;
-    }
-
-    if (prog === "tele_consultation") {
-      const targetFile = files[files.length - 1];
-      let teleRole = document.getElementById("teleRoleSelect")?.value || "tele_cho";
-      const manualSelectedIso = document.getElementById("teleReportDate")?.value;
-      const holidayCount = Number(document.getElementById("teleHolidayCount")?.value || 0) || 0;
-      const fBuf = await targetFile.arrayBuffer();
-      const fWb = XLSX.read(fBuf, { type: "array", raw: false });
-      const rawJson = XLSX.utils.sheet_to_json(fWb.Sheets[fWb.SheetNames[0]], { defval: "" });
-      let parsedDate = manualSelectedIso ? parseFlexibleDate(manualSelectedIso) : parseFlexibleDate(targetFile.name);
-      if (!parsedDate && rawJson.length > 0) parsedDate = parseFlexibleDate(rawJson[0]["Date"] || rawJson[0]["DATE"] || rawJson[0]["Report Date"] || "");
-      if (!parsedDate || !parsedDate.iso) throw new Error(`फ़ाइल "${targetFile.name}" में दिनांक नहीं मिली!`);
-      if (rawJson.length > 0) {
-        const headersUpper = Object.keys(rawJson[0]).map(k => k.trim().toUpperCase());
-        if (headersUpper.includes("MO NAME") || headersUpper.includes("DOCTOR NAME")) { teleRole = "tele_mo"; document.getElementById("teleRoleSelect").value = "tele_mo"; }
-      }
-      const isoDate = parsedDate.iso, displayDate = parsedDate.ddmmyyyy;
-      const activeCycle = get21To20CycleWithWorkingDays(isoDate, holidayCount);
-      let totalUploadedTC = 0;
-      const cumulativeRows = rawJson.map(row => {
-        const upperMap = {};
-        for (const [k, v] of Object.entries(row)) upperMap[(sanitizeFirebaseKey(k || "COL") || "COL").toUpperCase()] = v === undefined || v === null ? "" : (typeof v === "string" ? v.trim() : v);
-        const block = String(upperMap["BLOCK"] || upperMap["BLOCK NAME"] || "").trim();
-        const facility = String(upperMap["FACILITY NAME"] || upperMap["FACILITY"] || upperMap["HWC"] || "").trim();
-        const user = String(upperMap["MO NAME"] || upperMap["USER NAME"] || upperMap["CHO NAME"] || upperMap["DOCTOR NAME"] || upperMap["NAME"] || "").trim();
-        const tc = Number(String(upperMap["TELE CONSULTATION"] || upperMap["TOTAL TELECONSULTATION"] || upperMap["TELECONSULTATION"] || upperMap["TC"] || 0).replace(/,/g, "")) || 0;
-        totalUploadedTC += tc;
-        return { isoDate, date: displayDate, block, facility, user, tc };
-      }).filter(r => r.block && r.block.toUpperCase() !== "TOTAL");
-      if (!cumulativeRows.length) throw new Error("फ़ाइल में वैध Block / Tele Consultation डेटा नहीं मिला।");
-      await set(child(rootRef, teleRole), {
-        mode: "CUMULATIVE_CYCLE_WORKING_DAYS", fileName: targetFile.name, updatedAt: displayDate, latestDate: displayDate, latestIsoDate: isoDate,
-        cycleId: activeCycle.id, cycleStartIso: activeCycle.startIso, cycleEndIso: activeCycle.endIso, cycleLabel: activeCycle.label,
-        totalCalendarDays: activeCycle.totalCalendarDays, sundayCount: activeCycle.sundayCount, holidayCount: activeCycle.holidays,
-        workingDays: activeCycle.workingDays, cumulativeDays: activeCycle.workingDays, availableDates: [isoDate], rows: cumulativeRows
-      });
-      refreshStatus();
-      alert(`✅ ${teleRole === "tele_cho" ? "CHO" : "MO"} संचयी डेटा Replace सफल! Working Days: ${activeCycle.workingDays} | कुल TC: ${totalUploadedTC.toLocaleString("en-IN")}`);
-      return;
-    }
-
-    if (prog === "mh_maternal_death") {
-      const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
-      const dateLabel = dateMatch ? dateMatch[1] : new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
-      const buf = await file.arrayBuffer();
-      const wb = XLSX.read(buf, { type: "array", cellDates: true });
-      const sheetName = wb.SheetNames.includes("MDSR Report") ? "MDSR Report" : wb.SheetNames[0];
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
-      let headerIdx = rows.findIndex(r => r.some(cell => String(cell).trim().toLowerCase() === "block") && r.some(cell => String(cell).trim().toLowerCase().includes("deceased")));
-      if (headerIdx === -1) headerIdx = 3;
-      const mdsrRows = [];
-      for (let i = headerIdx + 1; i < rows.length; i++) {
-        const r = rows[i];
-        const blockRaw = String(r[1] || "").trim(), nameRaw = String(r[2] || "").trim();
-        if ((!blockRaw && !nameRaw) || blockRaw.toUpperCase() === "TOTAL") continue;
-        let causeClean = String(r[8] || "").trim() || "Not Specified";
-        if (causeClean.toLowerCase() === "cordiac arrest") causeClean = "Cardiac Arrest";
-        if (causeClean.toLowerCase() === "obstract labour") causeClean = "Obstructed Labour";
-        const auditRaw = String(r[15] || "").trim().toLowerCase();
-        mdsrRows.push({
-          sno: Number(r[0]) || (mdsrRows.length + 1), block: normalizeAyodhyaBlock(blockRaw), name: nameRaw || "Unknown",
-          age: Number(r[3]) || 0, husband: String(r[4] || "-").trim(), deathDate: formatFullDateCell(r[5]),
-          place: String(r[6] || "Not Specified").trim(), facility: String(r[7] || "Not Specified").trim(),
-          cause: causeClean, reviewer: String(r[9] || "-").trim(), submittedBy: String(r[10] || "-").trim(),
-          reportDate: formatFullDateCell(r[11]), timing: String(r[12] || "Not Specified").trim(),
-          designation: String(r[13] || "-").trim(), reportingPerson: String(r[14] || "-").trim(), audit: (auditRaw === "yes" || auditRaw === "y") ? "Yes" : "No"
-        });
-      }
-      if (!mdsrRows.length) throw new Error("फ़ाइल में वैध MDSR रिकॉर्ड नहीं मिला।");
-      await set(child(rootRef, "mh_maternal_death"), { updatedAt: dateLabel, fileName: file.name, totalCases: mdsrRows.length, rows: mdsrRows });
-      refreshStatus();
-      alert(`✅ Maternal Death (MDSR) अपलोड सफल! कुल मामले: ${mdsrRows.length}`);
-      return;
-    }
-
-    if (prog === "mh_child_death") {
-      const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
-      const dateLabel = dateMatch ? dateMatch[1] : new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
-      const buf = await file.arrayBuffer();
-      const wb = XLSX.read(buf, { type: "array", cellDates: true });
-      const sheetName = wb.SheetNames.find(s => /cdr|child/i.test(s)) || wb.SheetNames[0];
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
-      let headerIdx = rows.findIndex(r => r.some(cell => /^block$/i.test(String(cell).trim())) && r.some(cell => /child\s*name|place\s*of\s*death|date\s*of\s*death/i.test(String(cell).trim())));
-      if (headerIdx === -1) headerIdx = 1;
-      const topHdr = rows[headerIdx] || [], subHdr = rows[headerIdx + 1] || [];
-      const hasSubHeader = subHdr.some(c => /cause\s*of\s*death|direct\s*cod|final\s*diagnosis|form\s*1/i.test(String(c).trim()));
-      const dataStartIdx = hasSubHeader ? headerIdx + 2 : headerIdx + 1;
-      const findCol = (rxTop, rxSub = null, fallbackIdx = -1) => {
-        for (let c = 0; c < Math.max(topHdr.length, subHdr.length); c++) {
-          const t = String(topHdr[c] || "").trim(), s = String(subHdr[c] || "").trim();
-          if (rxSub) { if (rxSub.test(s) && (!rxTop || rxTop.test(t) || t === "")) return c; }
-          else if (rxTop && rxTop.test(t)) return c;
-        }
-        return fallbackIdx;
-      };
-      const idxBlock = findCol(/^block$/i, null, 3), idxVillage = findCol(/^village$/i, null, 4), idxChild = findCol(/child\s*name/i, null, 9);
-      const idxGender = findCol(/^gender$/i, null, 10), idxMother = findCol(/mother\s*name/i, null, 11), idxFather = findCol(/father\s*name/i, null, 12);
-      const idxDob = findCol(/date.*birth/i, null, 13), idxDod = findCol(/date.*death/i, null, 14), idxPlace = findCol(/place\s*of\s*death/i, null, 16);
-      const idxSubBy = findCol(/submitted\s*by/i, null, 17), idx4aFinal = findCol(null, /^final\s*diagnosis$/i, 26), idx4aDirect = findCol(null, /^direct\s*cod$/i, 23);
-      const idx4aProvDeath = findCol(null, /provisional\s*diagnosis\s*\(death\)/i, 25), idx4aIndirect = findCol(null, /^indirect\s*cod$/i, 22), idx2aCause = findCol(/form\s*2a/i, /cause\s*of\s*death/i, 19);
-
-      const cdrRows = [];
-      for (let i = dataStartIdx; i < rows.length; i++) {
-        const r = rows[i] || [];
-        const rawBlock = String(r[idxBlock] || "").trim();
-        if (!rawBlock || /^total$/i.test(rawBlock)) continue;
-        const { ageDays, ageDisplay, ageGroup } = computeCdrAgeDetails(r[idxDob], r[idxDod]);
-        const { placeCategory, facilityDetail } = cleanCdrPlaceDetails(r[idxPlace]);
-        const reason = cleanCdrReasonValue(r[idx4aFinal]) || cleanCdrReasonValue(r[idx4aDirect]) || cleanCdrReasonValue(r[idx4aProvDeath]) || cleanCdrReasonValue(r[idx4aIndirect]) || cleanCdrReasonValue(r[idx2aCause]) || "Not Specified";
-        cdrRows.push({
-          sno: cdrRows.length + 1, block: normalizeAyodhyaBlock(rawBlock), village: String(r[idxVillage] || "-").trim() || "-",
-          childName: String(r[idxChild] || "Baby").trim() || "Baby", gender: String(r[idxGender] || "-").trim() || "-",
-          motherName: String(r[idxMother] || "-").trim() || "-", fatherName: String(r[idxFather] || "-").trim() || "-",
-          dob: formatFullDateCell(r[idxDob]), deathDate: formatFullDateCell(r[idxDod]), ageDays, ageDisplay, ageGroup,
-          place: placeCategory, facility: facilityDetail, reason, submittedBy: String(r[idxSubBy] || "-").trim() || "-"
-        });
-      }
-      if (!cdrRows.length) throw new Error("फ़ाइल में वैध CDR रिकॉर्ड नहीं मिला।");
-      await set(child(rootRef, "mh_child_death"), { updatedAt: dateLabel, fileName: file.name, totalCases: cdrRows.length, rows: cdrRows });
-      refreshStatus();
-      alert(`✅ Child Death (CDR) अपलोड सफल! कुल मामले: ${cdrRows.length}`);
-      return;
-    }
-
-    if (prog === "mh_delivery_ekavach") {
-      const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
-      const dateLabel = dateMatch ? dateMatch[1] : file.name.replace(/\.[^.]+$/, "").trim();
-      const buf = await file.arrayBuffer();
-      const wb = XLSX.read(buf, { type: "array", raw: true });
-      const rawJson = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: 0 });
-      const parsed = rawJson.map(r => {
-        const clean = {};
-        for (const [k, v] of Object.entries(r)) clean[String(k).replace(/\s+/g, " ").trim().toUpperCase()] = v;
-        return {
-          date: dateLabel, block: String(clean["BLOCK NAME"] || clean["BLOCK"] || "").trim(),
-          facility: String(clean["FACILITY"] || clean["LOCATION"] || clean["SC"] || "").trim(),
-          pubDel: Number(clean["DELIVERIES AT PUBLIC FACILITY"] || 0) || 0, pvtDel: Number(clean["DELIVERIES AT PRIVATE FACILITY"] || 0) || 0,
-          instDel: Number(clean["INSTITUTIONAL DELIVERIES"] || 0) || 0, homeDel: Number(clean["HOME DELIVERIES"] || 0) || 0,
-          oosDel: Number(clean["DELIVERIES AT OUT OF STATE FACILITY"] || 0) || 0, totalDel: Number(clean["TOTAL NO. OF DELIVERIES"] || clean["TOTAL DELIVERIES"] || 0) || 0
-        };
-      }).filter(x => x.block && x.facility && x.block.toUpperCase() !== "TOTAL");
-      if (!parsed.length) throw new Error("फ़ाइल में वैध कॉलम नहीं मिला।");
-      const delRef = child(rootRef, "mh_delivery_ekavach");
-      const prevSnap = await get(delRef);
-      const prevRows = prevSnap.exists() && Array.isArray(prevSnap.val().rows) ? prevSnap.val().rows : [];
-      await set(delRef, { updatedAt: new Date().toLocaleString("hi-IN"), latestDate: dateLabel, fileName: file.name, rows: [...prevRows.filter(r => r && r.date !== dateLabel), ...parsed] });
-      refreshStatus();
-      alert(`✅ Delivery Updation (e-Kavach) अपलोड सफल!`);
-      return;
-    }
-
-    if (prog === "mh_anc_ekavach") {
-      const dateMatch = file.name.match(/(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
-      const dateLabel = dateMatch ? dateMatch[1] : file.name.replace(/\.[^.]+$/, "").trim();
-      const buf = await file.arrayBuffer();
-      const wb = XLSX.read(buf, { type: "array", raw: true });
-      const rawJson = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: 0 });
-      const parsed = rawJson.map(r => {
-        const clean = {};
-        for (const [k, v] of Object.entries(r)) clean[String(k).replace(/\s+/g, " ").trim().toUpperCase()] = v;
-        return {
-          date: dateLabel, block: String(clean["BLOCK"] || "").trim(), location: String(clean["LOCATION"] || clean["SC"] || clean["SUB CENTER"] || "").trim(),
-          ancReg: Number(clean["ANC REGISTRATION"] || 0) || 0, firstTri: Number(clean["ANC REGISTRATION IN 1ST TRIMESTER"] || 0) || 0,
-          ancServ: Number(clean["PW RECEIVED ANC SERVICES"] || 0) || 0, fourAnc: Number(clean["PW RECEIVED 4 OR MORE ANC"] || 0) || 0,
-          hb11: Number(clean["PW HAVING HB<11"] || 0) || 0, hb7: Number(clean["PW HAVING HB<7"] || 0) || 0, hrp: Number(clean["HRP IDENTIFICATION"] || 0) || 0
-        };
-      }).filter(x => x.block && x.location && x.block.toUpperCase() !== "TOTAL");
-      if (!parsed.length) throw new Error("फ़ाइल में वैध कॉलम नहीं मिला।");
-      const ancRef = child(rootRef, "mh_anc_ekavach");
-      const prevSnap = await get(ancRef);
-      const prevRows = prevSnap.exists() && Array.isArray(prevSnap.val().rows) ? prevSnap.val().rows : [];
-      await set(ancRef, { updatedAt: new Date().toLocaleString("hi-IN"), latestDate: dateLabel, fileName: file.name, rows: [...prevRows.filter(r => r && r.date !== dateLabel), ...parsed] });
-      refreshStatus();
-      alert(`✅ ANC Coverage (e-Kavach) अपलोड सफल!`);
-      return;
-    }
-
-    if (prog === "mh_inst_delivery") {
-      let incomingRecords = [];
-      for (const f of files) {
-        const buf = await f.arrayBuffer();
-        const wb = XLSX.read(buf, { type: "array", raw: true });
-        const rawJson = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
-        const fallbackMonth = f.name.replace(/\.[^.]+$/, "").trim();
-        const parsed = rawJson.map(r => {
-          const clean = {};
-          for (const [k, v] of Object.entries(r)) clean[String(k).replace(/\s+/g, " ").trim()] = v;
-          const month = formatHmisMonthLabel(clean["Month"] || clean["MONTH"]) || fallbackMonth;
-          const block = String(clean["Block Name"] || clean["Block"] || clean["BLOCK"] || "").trim();
-          const facilityType = String(clean["Facility Type"] || clean["Type"] || "").trim();
-          const facilityName = String(clean["Facility Name"] || clean["Facility"] || "").trim();
-          const ownership = String(clean["Ownership"] || clean["OWNERSHIP"] || "").trim();
-          const instDel = pickNumericCol(clean, ["2.2. :: Number of Institutional Deliveries conducted (Including C-Sections)", "2.2. :: Number of Institutional Deliveries conducted"], /^2\.2\.|institutional\s*deliver/i);
-          const cSection = pickNumericCol(clean, ["3.1. :: Total number of C -Section deliveries performed", "3.1. :: Total number of C-Section deliveries performed"], /^3\.1\.|total.*c\s*-?\s*section/i);
-          const nightCs = pickNumericCol(clean, ["3.1.1. :: Out of total C-sections, number performed at night (8 PM- 8 AM)", "3.1.1. :: Out of total C-sections, number performed at night (8 PM-8 AM)"], /^3\.1\.1\.|night.*8\s*pm/i);
-          return { month, block, facilityType, facilityName, ownership, instDel, cSection, nightCs };
-        }).filter(x => x.block && x.facilityName && x.block.toUpperCase() !== "TOTAL");
-        incomingRecords = incomingRecords.concat(parsed);
-      }
-      if (!incomingRecords.length) throw new Error("फ़ाइल में वैध कॉलम नहीं मिला।");
-      const instRef = child(rootRef, "mh_inst_delivery");
-      const prevSnap = await get(instRef);
-      const prevRows = prevSnap.exists() && Array.isArray(prevSnap.val().rows) ? prevSnap.val().rows : [];
-      const uploadingMonths = new Set(incomingRecords.map(r => r.month));
-      await set(instRef, { updatedAt: new Date().toLocaleString("hi-IN"), fileName: files[files.length - 1].name, rows: [...prevRows.filter(r => r && !uploadingMonths.has(r.month)), ...incomingRecords] });
-      refreshStatus();
-      alert(`✅ Institutional Delivery (HMIS) अपलोड सफल!`);
-      return;
-    }
-
+  if (customRegistryCache[prog]) {
+    const meta = customRegistryCache[prog];
+    const dateLabel = new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
     const buffer = await file.arrayBuffer();
     const wb = XLSX.read(buffer, { type: "array", raw: false });
+    const rawJson = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+    const safeRows = rawJson.map(row => {
+      const cleanObj = { _reportDate: dateLabel };
+      for (const [k, v] of Object.entries(row)) cleanObj[sanitizeFirebaseKey(k || "COL") || "COL"] = v ?? "";
+      return cleanObj;
+    });
+    await set(child(rootRef, prog), { title: meta.title, domain: meta.domain, updatedAt: new Date().toLocaleString("hi-IN"), fileName: file.name, rows: safeRows });
+    refreshStatus();
+    alert(`✅ ${meta.title} अपलोड सफल!`);
+    return;
+  }
 
-    if (prog === "ncd_screening") {
-      const sheetName = wb.SheetNames.includes("Composite") ? "Composite" : wb.SheetNames[0];
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: null });
-      let unitColIdx = 2, headerRowIdx = 2;
-      for (let rIdx = 0; rIdx < Math.min(8, rows.length); rIdx++) {
-        const row = rows[rIdx] || [];
-        const foundIdx = row.findIndex(cell => String(cell || "").trim().toUpperCase() === "UNIT");
-        if (foundIdx !== -1) { unitColIdx = foundIdx; headerRowIdx = rIdx; break; }
-      }
-      const off = unitColIdx - 2;
-      const titleCell = (rows[headerRowIdx - 1] || []).find(c => c && String(c).trim().length > 5);
-      const reportTitle = titleCell ? String(titleCell).trim() : "Ayodhya - NCD Composite Scoring Report";
-      let district = null;
-      const units = [];
-      for (let i = headerRowIdx + 2; i < rows.length; i++) {
-        const r = rows[i] || [];
-        const unitName = r[2 + off] ? String(r[2 + off]).trim() : "";
-        if (!unitName || !isNaN(Number(unitName))) continue;
-        const record = {
-          rank: Number(r[1 + off]) || 0, unit: unitName, pop30: Math.round(Number(r[3 + off]) || 0),
-          targetFY: Math.round(Number(r[5 + off]) || 0), htn: Math.round(Number(r[6 + off]) || 0),
-          htnPct: Number(((Number(r[7 + off]) || 0) * 100).toFixed(2)), dm: Math.round(Number(r[9 + off]) || 0),
-          dmPct: Number(((Number(r[10 + off]) || 0) * 100).toFixed(2)), suspected: Math.round(Number(r[12 + off]) || 0),
-          suspectedPct: Number(((Number(r[13 + off]) || 0) * 100).toFixed(2)), treatment: Math.round(Number(r[15 + off]) || 0),
-          treatmentPct: Number(((Number(r[16 + off]) || 0) * 100).toFixed(2)), followUp: Math.round(Number(r[18 + off]) || 0),
-          control: Math.round(Number(r[21 + off]) || 0), anmTotal: Math.round(Number(r[24 + off]) || 0),
-          anmDone: Math.round(Number(r[25 + off]) || 0), anmPct: Number(((Number(r[26 + off]) || 0) * 100).toFixed(2)),
-          choTotal: Math.round(Number(r[28 + off]) || 0), choDone: Math.round(Number(r[29 + off]) || 0),
-          choPct: Number(((Number(r[30 + off]) || 0) * 100).toFixed(2)), moTotal: Math.round(Number(r[32 + off]) || 0),
-          moDone: Math.round(Number(r[33 + off]) || 0), moPct: Number(((Number(r[34 + off]) || 0) * 100).toFixed(2)),
-          score: Number(((Number(r[36 + off]) || 0) * 100).toFixed(2))
-        };
-        if (unitName.toLowerCase() === "ayodhya") district = record; else units.push(record);
-      }
-      units.sort((a, b) => b.score - a.score);
-      units.forEach((u, idx) => u.rank = idx + 1);
-      await set(child(rootRef, "ncd_screening"), { reportTitle, updatedAt: new Date().toLocaleString("hi-IN"), fileName: file.name, district, units });
-      refreshStatus();
-      alert(`✅ NCD Screening अपलोड सफल!`);
-    } else if (prog === "quality_assurance") {
-      const firstSheet = wb.Sheets[wb.SheetNames[0]];
-      const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
-      const normBlock = (b) => {
-        const s = String(b || "").trim().toUpperCase();
-        const map = { "MAVAI": "MAWAI", "PURA BAZAR": "POORA BAZAR", "HARIYANGATANGANJ": "HARINGTANGANJ", "HAIRINGTANGANJ": "HARINGTANGANJ", "CHC POORA BAZAR": "POORA BAZAR", "CHC BIKAPUR": "BIKAPUR", "SRIRAM HOSPITAL": "DH / DISTRICT HOSPITAL", "DWH": "DH / DISTRICT HOSPITAL" };
-        return map[s] || s;
-      };
-      const normStatus = (st) => {
-        const s = String(st || "").trim().toUpperCase();
-        if (s.includes("CONDITIONAL")) return "Conditional";
-        if (s.includes("CERTIFIED")) return "Quality Certified";
-        if (s.includes("DEFFERED") || s.includes("DEFERRED")) return "Deferred";
-        return s;
-      };
-      const normType = (t) => {
-        const s = String(t || "").trim().toUpperCase();
-        if (s.includes("DH")) return "DH Level";
-        if (s.includes("CHC")) return "CHC";
-        return "AAM-SC";
-      };
-      const cleanRows = rawRows.map((r, idx) => {
-        const norm = {};
-        for (const [k, v] of Object.entries(r)) norm[String(k).replace(/\s+/g, " ").trim().toUpperCase()] = v;
-        const rawDt = norm["DATE OF ASSESSMENT"] || norm["DATE"] || "";
-        return {
-          sn: Number(norm["SN"]) || idx + 1, block: normBlock(norm["BLOCK"]),
-          facility: String(norm["FACILITY NAME"] || norm["FACILITY"] || "").trim(),
-          type: normType(norm["TYPE OF FACILITY (DH/CHC/PHC/ UPHC/AAM- SC)"] || norm["TYPE"]),
-          packages: Number(norm["NO. OF DEPARTMENT /PACKAGES ASSESSED"] || norm["NO. OF DEPARTMENT/PACKAGES ASSESSED"] || norm["PACKAGES"] || 0) || 0,
-          status: normStatus(norm["CERTIFCATION STATUS (FULLY CERTIFIED/CONDITIONAL)"] || norm["CERTIFICATION STATUS"] || norm["STATUS"]),
-          date: typeof rawDt === "number" ? formatExcelDate(rawDt) : String(rawDt || "").trim(),
-          fy: String(norm["FY YEAR"] || norm["FY"] || "").trim()
-        };
-      }).filter(x => x.facility);
-      await set(child(rootRef, "quality_assurance"), { updatedAt: new Date().toLocaleString("hi-IN"), fileName: file.name, rows: cleanRows });
-      refreshStatus();
-      alert(`✅ Quality Assurance (NQAS) अपलोड सफल!`);
-    } else {
-      const firstSheet = wb.Sheets[wb.SheetNames[0]];
-      const rawJson = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
-      const safeRows = rawJson.map(row => {
-        const cleanObj = {};
-        for (const [k, v] of Object.entries(row)) {
-          const cleanKey = sanitizeFirebaseKey(k || "COL") || "COL";
-          cleanObj[cleanKey] = v === undefined || v === null ? "" : v;
-        }
-        return cleanObj;
-      });
-      await set(child(rootRef, prog), { updatedAt: new Date().toLocaleString("hi-IN"), fileName: file.name, rows: safeRows });
-      refreshStatus();
-      alert(`✅ ${prog.toUpperCase()} अपलोड सफल!`);
-    }
-  } catch (err) { alert("❌ त्रुटि: " + err.message); }
-  finally { btn.disabled = false; btn.textContent = "चयनित कार्यक्रम का डेटा अपलोड करें ↑"; }
+  // Standard fallback for built-in programs
+  const buffer = await file.arrayBuffer();
+  const wb = XLSX.read(buffer, { type: "array", raw: false });
+  const rawJson = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+  const safeRows = rawJson.map(row => {
+    const cleanObj = {};
+    for (const [k, v] of Object.entries(row)) cleanObj[sanitizeFirebaseKey(k || "COL") || "COL"] = v ?? "";
+    return cleanObj;
+  });
+  await set(child(rootRef, prog), { updatedAt: new Date().toLocaleString("hi-IN"), fileName: file.name, rows: safeRows });
+  refreshStatus();
+  alert(`✅ ${prog.toUpperCase()} अपलोड सफल!`);
 });
 
-// Reset ASHA PIN & Clear ASHA DB
 document.getElementById("resetPinBtn").addEventListener("click", async () => {
   const rawId = document.getElementById("resetPinAshaId").value.trim();
   const box = document.getElementById("pinResetStatus");
@@ -1513,20 +1058,16 @@ document.getElementById("resetPinBtn").addEventListener("click", async () => {
   if (!rawId) return;
   const workerRef = child(rootRef, `workers/${safeKey(rawId)}`);
   const snap = await get(workerRef);
-  if (!snap.exists()) {
-    box.className = "w-full p-2.5 rounded-lg text-xs font-semibold bg-red-50 text-red-700";
-    box.textContent = `❌ ASHA ID "${rawId}" नहीं मिली।`;
-    return;
-  }
+  if (!snap.exists()) { box.className = "w-full p-2.5 rounded-xl text-xs font-semibold bg-red-50 text-red-700"; box.textContent = `❌ ASHA ID "${rawId}" नहीं मिली।`; return; }
   const val = snap.val();
   if (Array.isArray(val)) { for (let i = 0; i < val.length; i++) await remove(child(workerRef, `${i}/pin`)); }
   else await remove(child(workerRef, "pin"));
-  box.className = "w-full p-2.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800";
+  box.className = "w-full p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800";
   box.textContent = `✅ ID ${rawId} का PIN रीसेट हो गया (डिफ़ॉल्ट 123456)।`;
 });
 
 document.getElementById("clearDbBtn").addEventListener("click", async () => {
-  if (!confirm("केवल ASHA भुगतान डेटा साफ़ करें? (बाकी सभी कार्यक्रम सुरक्षित रहेंगे)")) return;
+  if (!confirm("केवल ASHA भुगतान डेटा साफ़ करें?")) return;
   await update(rootRef, { heads: null, months: null, workers: null });
   refreshStatus();
 });
